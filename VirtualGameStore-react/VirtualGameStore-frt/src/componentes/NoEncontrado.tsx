@@ -6,10 +6,10 @@ export function NoEncontrado() {
       <div className="vacio__codigo">404</div>
       <h1>Esta página no existe</h1>
       <p className="pagina__bajada" style={{ margin: "0 auto 1.2rem" }}>
-        Revisa la dirección, o regresa al catálogo de clases.
+        Revisa la dirección, o regresa al catálogo de videojuegos.
       </p>
-      <Link to="/clases" className="boton">
-        Ver las clases
+      <Link to="/productos" className="boton">
+        Ver videojuegos
       </Link>
     </section>
   );
