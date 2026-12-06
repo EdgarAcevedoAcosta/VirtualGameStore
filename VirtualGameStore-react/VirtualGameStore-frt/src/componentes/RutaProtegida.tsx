@@ -6,7 +6,7 @@ export function RutaProtegida() {
   const ubicacion = useLocation();
 
   if (!usuario) {
-    return <Navigate to="/PaginaLogin" replace state={{ desde: ubicacion.pathname }} />;
+    return <Navigate to="/entrar" replace state={{ desde: ubicacion.pathname }} />;
   }
   return <Outlet />;
 }

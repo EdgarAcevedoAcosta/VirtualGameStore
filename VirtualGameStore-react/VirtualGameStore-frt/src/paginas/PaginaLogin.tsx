@@ -30,8 +30,6 @@ export default function PaginaLogin() {
       <form className="formulario" onSubmit={enviarFormulario}>
         <h1>Entrar</h1>
         {error && <p className="aviso aviso--error">{error}</p>}
-        <p className="aviso aviso--error">Credenciales inválidas</p>
-
         <label className="campo">
           <span className="campo__etiqueta">Correo</span>
           <input
@@ -39,6 +37,8 @@ export default function PaginaLogin() {
             type="email"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
+            autoComplete="email"
+            required
           />
         </label>
 
@@ -49,6 +49,8 @@ export default function PaginaLogin() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
           />
         </label>
 

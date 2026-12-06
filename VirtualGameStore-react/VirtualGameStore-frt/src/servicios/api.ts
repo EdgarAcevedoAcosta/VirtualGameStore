@@ -9,7 +9,8 @@ export interface Sobre<T> {
   data: T;
 }
 export function urlImagen(ruta: string): string {
-  return `${URL_API}${ruta}`;
+  if (/^https?:\/\//i.test(ruta)) return ruta;
+  return new URL(ruta, `${URL_API.replace(/\/+$/, "")}/`).toString();
 }
 
 export function mensajeDeError(e: unknown, generico: string): string {

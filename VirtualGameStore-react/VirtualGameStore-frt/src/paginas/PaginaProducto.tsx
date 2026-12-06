@@ -1,73 +1,119 @@
-import { Link, useParams } from "react-router";
-import { useProducto } from "../hooks/useProducto";
+import { useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { Cargando } from "../componentes/Cargando";
 import { MensajeError } from "../componentes/MensajeError";
-import { urlImagen } from "../servicios/api";
+import { useProducto } from "../hooks/useProducto";
+import { useSesion } from "../sesion/SesionContext";
+import { agregarAlCarrito } from "../servicios/carritos/GETCarritos";
+import { mensajeDeError, urlImagen } from "../servicios/api";
+
+const moneda = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 
 export default function PaginaProducto() {
   const { id } = useParams();
-  const { producto, cargando, error, reintentar } = useProducto(Number(id));
+  const idProducto = Number(id);
+  const { producto, cargando, error, reintentar } = useProducto(idProducto);
+  const { usuario } = useSesion();
+  const navegar = useNavigate();
+  const ubicacion = useLocation();
+  const [cantidad, setCantidad] = useState(1);
+  const [errorCarrito, setErrorCarrito] = useState<string | null>(null);
+  const [agregando, setAgregando] = useState(false);
+  const [agregado, setAgregado] = useState(false);
+
+  async function agregar() {
+    if (!usuario) {
+      navegar("/entrar", { state: { desde: ubicacion.pathname } });
+      return;
+    }
+    if (!producto || cantidad < 1 || cantidad > producto.stock) return;
+    setErrorCarrito(null);
+    setAgregado(false);
+    setAgregando(true);
+    try {
+      await agregarAlCarrito(usuario.idUsuario, producto.idProducto, cantidad);
+      setAgregado(true);
+    } catch (e) {
+      setErrorCarrito(
+        e instanceof Error
+          ? e.message
+          : mensajeDeError(e, "No se pudo agregar el producto al carrito.")
+      );
+    } finally {
+      setAgregando(false);
+    }
+  }
+
+  if (!Number.isInteger(idProducto) || idProducto < 1) {
+    return (
+      <section className="vacio">
+        <h1>Producto no encontrado</h1>
+        <p className="pagina__bajada">El identificador del producto no es válido.</p>
+        <Link className="boton" to="/productos">
+          Volver al catálogo
+        </Link>
+      </section>
+    );
+  }
   if (cargando) return <Cargando />;
-  if (error)
-    return (
-      <MensajeError
-        mensaje={error ?? "Ocurrio un error al cargar el Producto"}
-        onReintentar={reintentar}
-      />
-    );
-  if (!producto)
-    return (
-      <MensajeError
-        mensaje={error ?? "Ocurrio un error al cargar el Producto"}
-        onReintentar={reintentar}
-      />
-    );
+  if (error) return <MensajeError mensaje={error} onReintentar={reintentar} />;
+  if (!producto) return <MensajeError mensaje="No se encontró el producto." onReintentar={reintentar} />;
+
   return (
     <>
       <Link to="/productos" className="detalle__volver">
-        ← Todos los Videojuegos
+        ← Todos los videojuegos
       </Link>
-
       <article className="detalle">
-        <img
-          className="detalle__imagen"
-          src={urlImagen(producto.imagenUrl)}
-          alt={producto.nombre}
-        />
+        <img className="detalle__imagen" src={urlImagen(producto.imagenUrl)} alt={producto.nombre} />
         <div className="detalle__datos">
-          <span className="etiqueta etiqueta--fuerza">{producto.nombre}</span>
           <h1>{producto.nombre}</h1>
           <p className="pagina__bajada">{producto.descripcion}</p>
-
-          {/*  Este pude ser tipo una lista de las categorias que tiene el producto
-          <h2>Categorias</h2>
-          <ul className="categorias">
-            {producto.categorias.map((h) => (
-              <li className="horario">
-                <div>
-                  <div className="horario__dia">
-                    {h.dia} · {h.horaInicio}{" "}
-                  </div>
-                  <div className="horario__meta">
-                    {h.entrenador} · {h.disponibles} de {h.cupoMaximo} lugares
-                  </div>
-                </div>
-                <button className="boton boton--chico">Inscribirme</button>
-              </li>
-            ))}
-
-
-        */}
-          {/* Lo podria hacer para Comentarios, o reseñas
-            <li className="horario">
-              <div>
-                <div className="horario__dia">viernes · 18:00</div>
-                <div className="horario__meta">Ana Robles · 0 de 1 lugares</div>
-              </div>
-              <span className="horario__lleno">Lleno</span>
-            </li>
-          </ul> 
-        */}
+          <p className="producto__precio">{moneda.format(producto.precio)}</p>
+          <p className="pagina__bajada">
+            {producto.stock > 0 ? `${producto.stock} disponibles` : "Agotado"}
+          </p>
+          {producto.categorias?.length > 0 && (
+            <div className="catalogo__etiquetas" aria-label="Categorías">
+              {producto.categorias.map((categoria) => (
+                <Link
+                  className="etiqueta etiqueta--fuerza"
+                  key={categoria.idCategoria}
+                  to={`/productos?categoria=${categoria.idCategoria}`}
+                >
+                  {categoria.nombre}
+                </Link>
+              ))}
+            </div>
+          )}
+          {errorCarrito && <p className="aviso aviso--error">{errorCarrito}</p>}
+          {agregado && (
+            <p className="aviso aviso--exito">
+              Se agregó al carrito. <Link to="/carrito">Ir al carrito</Link>
+            </p>
+          )}
+          <div className="producto__acciones">
+            <label className="campo">
+              <span className="campo__etiqueta">Cantidad</span>
+              <input
+                className="campo__control"
+                type="number"
+                min={1}
+                max={producto.stock}
+                value={cantidad}
+                onChange={(evento) => setCantidad(Number(evento.target.value))}
+                disabled={producto.stock < 1}
+              />
+            </label>
+            <button
+              className="boton"
+              type="button"
+              disabled={agregando || producto.stock < 1 || cantidad < 1 || cantidad > producto.stock}
+              onClick={agregar}
+            >
+              {agregando ? "Agregando..." : "Agregar al carrito"}
+            </button>
+          </div>
         </div>
       </article>
     </>

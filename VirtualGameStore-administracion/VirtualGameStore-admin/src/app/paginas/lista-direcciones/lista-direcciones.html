@@ -1,0 +1,61 @@
+<div class="encabezado">
+  <h1>Gestionar Direcciones</h1>
+
+  <a routerLink="/direcciones/nuevo" class="boton--nuevo">+ Nueva Dirección</a>
+</div>
+<h4>Consulta, filtra y actualiza las direciones de los usuarios</h4>
+<section class="resumen">
+  <div class="resumen__dato">
+    <span class="resumen__numero">{{ catalogoDirec.visibles().length }}</span>
+    <span class="resumen__texto">Direcciones en el Catalogo</span>
+  </div>
+</section>
+<!--
+<div class="buscador">
+  <input type="search" [formControl]="busqueda" placeholder="Buscar por Nombre" />
+  <span class="buscador__estado">
+    @if (catalogoDirec.cargando()) {
+      Buscando...
+    }
+  </span>
+</div>
+-->
+@if (errorUsuarios(); as error) {
+  <div class="aviso--error">{{ error }}</div>
+}
+@if (catalogoDirec.error(); as error) {
+  <div class="aviso--error">{{ error }}</div>
+} @else if (catalogoDirec.cargando()) {
+  <div class="rejilla">
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+  </div>
+} @else {
+  <div class="tablero">
+    <div class="rejilla">
+      @for (direccion of catalogoDirec.visibles(); track direccion.idDireccion) {
+        <app-targeta-direcion
+          [direccion]="direccion"
+          [nombreUsuario]="nombreUsuario(direccion.idUsuario)"
+          [activa]="direccion.idDireccion === catalogoDirec.seleccionada()?.idDireccion"
+          (seleccionar)="catalogoDirec.seleccionar($event)"
+        ></app-targeta-direcion>
+      } @empty {
+        <p class="vacio">No hay Direcciones Disponibles</p>
+      }
+    </div>
+    <!--
+    <aside class="targeta lateral">
+      @if (catalogo.seleccionado(); as c) {
+        <img [src]="apiUrl + c.imagen" [alt]="c.nombre" />
+        <h2>{{ c.nombre }}</h2>
+        <p>{{ c.descripcion }}</p>
+        <div class="actiones">
+          <a [routerLink]="['/clases', c.id, 'editar']" class="boton">Editar</a>
+          <button (click)="eliminar(c.id)">Eliminar</button>
+        </div>
+      }
+    </aside>-->
+  </div>
+}

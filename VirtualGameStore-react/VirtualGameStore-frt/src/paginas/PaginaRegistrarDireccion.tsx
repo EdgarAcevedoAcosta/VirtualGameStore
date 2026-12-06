@@ -1,97 +1,94 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { mensajeDeError } from "../servicios/api";
+import { registrarDireccion } from "../servicios/direcciones/POSTDirecciones";
 import { useSesion } from "../sesion/SesionContext";
 
-interface Aviso {
-  tipo: "exito" | "error";
-  mensaje: string;
-}
 export default function PaginaRegistrarDireccion() {
   const navegar = useNavigate();
+  const ubicacion = useLocation();
   const { usuario } = useSesion();
-  const [_aviso, setAviso] = useState<Aviso | null>(null);
-  const desde = (useLocation().state as { desde?: string } | null)?.desde ?? "/direcciones";
+  const desde =
+    (ubicacion.state as { desde?: string } | null)?.desde ?? "/mis-direcciones";
   const [calle, setCalle] = useState("");
   const [ciudad, setCiudad] = useState("");
   const [pais, setPais] = useState("");
   const [codigoPostal, setCodigoPostal] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  /* */
-  async function registrarDireccion(_idUsuario: number) {
+
+  async function enviarFormulario(evento: FormEvent) {
+    evento.preventDefault();
     if (!usuario) {
-      setAviso({ tipo: "error", mensaje: "Necesitas Iniciar sesion para registrar una direccion" });
+      setError("Inicia sesión para registrar una dirección.");
       return;
     }
-  }
-
-  async function enviarFormulario(e: FormEvent) {
-    e.preventDefault();
     setError(null);
     setEnviando(true);
     try {
-      await registrarDireccion(1);
+      await registrarDireccion(calle.trim(), ciudad.trim(), codigoPostal.trim(), pais.trim(), usuario.idUsuario);
       navegar(desde);
-    } catch (error) {
-      setError(mensajeDeError(error, "No se pudo crear la direccion"));
+    } catch (e) {
+      setError(mensajeDeError(e, "No se pudo registrar la dirección."));
     } finally {
       setEnviando(false);
     }
   }
+
   return (
-    <>
-      <form className="formulario" onSubmit={enviarFormulario}>
-        <h1>Entrar</h1>
-        {error && <p className="aviso aviso--error">{error}</p>}
-        <p className="aviso aviso--error">Credenciales inválidas</p>
-
-        <label className="campo">
-          <span className="campo__etiqueta">Calle</span>
-          <input
-            className="campo__control"
-            type="Textfied"
-            value={calle}
-            onChange={(e) => setCalle(e.target.value)}
-          />
-        </label>
-
-        <label className="campo">
-          <span className="campo__etiqueta">Ciudad</span>
-          <input
-            className="campo__control"
-            type="text"
-            value={ciudad}
-            onChange={(e) => setCiudad(e.target.value)}
-          />
-        </label>
-
-        <label className="campo">
-          <span className="campo__etiqueta">Pais</span>
-          <input
-            className="campo__control"
-            type="text"
-            value={pais}
-            onChange={(e) => setPais(e.target.value)}
-          />
-        </label>
-        <label className="campo">
-          <span className="campo__etiqueta">Codigo Postal</span>
-          <input
-            className="campo__control"
-            type="text"
-            value={codigoPostal}
-            onChange={(e) => setCodigoPostal(e.target.value)}
-          />
-        </label>
-
-        <button className="boton boton--ancho" type="submit" disabled={enviando}>
-          {enviando ? "Buscando..." : "Registrar Direccion"}
-        </button>
-        <p className="formulario__pie">
-          ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>
-        </p>
-      </form>
-    </>
+    <form className="formulario" onSubmit={enviarFormulario}>
+      <h1>Agregar dirección</h1>
+      {error && <p className="aviso aviso--error">{error}</p>}
+      <label className="campo">
+        <span className="campo__etiqueta">Calle y número</span>
+        <input
+          className="campo__control"
+          type="text"
+          value={calle}
+          maxLength={120}
+          onChange={(evento) => setCalle(evento.target.value)}
+          required
+        />
+      </label>
+      <label className="campo">
+        <span className="campo__etiqueta">Ciudad</span>
+        <input
+          className="campo__control"
+          type="text"
+          value={ciudad}
+          maxLength={120}
+          onChange={(evento) => setCiudad(evento.target.value)}
+          required
+        />
+      </label>
+      <label className="campo">
+        <span className="campo__etiqueta">País</span>
+        <input
+          className="campo__control"
+          type="text"
+          value={pais}
+          maxLength={120}
+          onChange={(evento) => setPais(evento.target.value)}
+          required
+        />
+      </label>
+      <label className="campo">
+        <span className="campo__etiqueta">Código postal</span>
+        <input
+          className="campo__control"
+          type="text"
+          value={codigoPostal}
+          maxLength={5}
+          onChange={(evento) => setCodigoPostal(evento.target.value)}
+          required
+        />
+      </label>
+      <button className="boton boton--ancho" type="submit" disabled={enviando}>
+        {enviando ? "Guardando..." : "Guardar dirección"}
+      </button>
+      <p className="formulario__pie">
+        <Link to="/mis-direcciones">Volver a mis direcciones</Link>
+      </p>
+    </form>
   );
 }

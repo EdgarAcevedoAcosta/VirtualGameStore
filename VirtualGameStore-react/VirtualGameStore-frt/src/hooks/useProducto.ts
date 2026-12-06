@@ -4,6 +4,7 @@ import { traerVideojuego } from "../servicios/productos/GETProductos";
 import { mensajeDeError } from "../servicios/api";
 
 export function useProducto(id: number) {
+  const idValido = Number.isInteger(id) && id > 0;
   const [producto, setProducto] = useState<Producto | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -11,6 +12,11 @@ export function useProducto(id: number) {
 
   useEffect(() => {
     let agotado = false;
+    if (!idValido) {
+      return () => {
+        agotado = true;
+      };
+    }
     traerVideojuego(id)
       .then((producto) => {
         if (!agotado) {
@@ -27,12 +33,17 @@ export function useProducto(id: number) {
     return () => {
       agotado = true;
     };
-  }, [intentando]);
+  }, [id, idValido, intentando]);
 
   function reintentar() {
     setCargando(true);
     setError(null);
     setIntentando((n) => n + 1);
   }
-  return { producto, cargando, error, reintentar };
+  return {
+    producto,
+    cargando: idValido && cargando,
+    error: idValido ? error : "El identificador del producto no es válido.",
+    reintentar,
+  };
 }

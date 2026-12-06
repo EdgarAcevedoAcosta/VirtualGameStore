@@ -3,14 +3,14 @@ import type { Carrito } from "../Tipos";
 import { mensajeDeError } from "../servicios/api";
 import { traerMiCarrito } from "../servicios/carritos/GETCarritos";
 
-export function useMiCarrito() {
+export function useMiCarrito(idUsuario: number) {
   const [carrito, setCarrito] = useState<Carrito>();
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
   useEffect(() => {
     let vigente = true;
-    traerMiCarrito()
+    traerMiCarrito(idUsuario)
       .then((lista) => {
         if (vigente) setCarrito(lista);
       })
@@ -24,7 +24,7 @@ export function useMiCarrito() {
     return () => {
       vigente = false;
     };
-  }, [intento]);
+  }, [idUsuario, intento]);
 
   function reintentar() {
     setCargando(true);

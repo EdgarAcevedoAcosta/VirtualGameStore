@@ -7,17 +7,17 @@ interface EstadoCarrito {
   lista: Carrito | null;
   cargando: boolean;
   error: string | null;
-  cargar: () => Promise<void>;
+  cargar: (idUsuario: number) => Promise<void>;
   vaciar: () => void;
 }
 export const useVideojuegosC = create<EstadoCarrito>()((set) => ({
   lista: null,
   cargando: true,
   error: null,
-  cargar: async () => {
+  cargar: async (idUsuario) => {
     set({ cargando: true, error: null });
     try {
-      set({ lista: await traerMiCarrito() });
+      set({ lista: await traerMiCarrito(idUsuario) });
     } catch (error) {
       set({ error: mensajeDeError(error, "No se pudieron cargar tus productos en el carrito") });
     } finally {

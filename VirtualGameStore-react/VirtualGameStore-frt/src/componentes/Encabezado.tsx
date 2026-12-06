@@ -4,44 +4,65 @@ import { useSesion } from "../sesion/SesionContext";
 function claseEnlace({ isActive }: { isActive: boolean }) {
   return isActive ? "barra__enlace barra__enlace--activo" : "barra__enlace";
 }
+
 export function Encabezado() {
   const { usuario, salir } = useSesion();
   return (
     <header className="barra">
       <div className="barra__interior">
-        <Link to="/" className="barra__marca">
-          <img src="/logo.svg" alt="" />
+        <Link to="/productos" className="barra__marca">
           Virtual Game Store
         </Link>
-
-        <nav>
+        <nav aria-label="Navegación principal">
           <ul className="barra__enlaces">
             <li>
-              <NavLink to="/categorias" className={claseEnlace}>
-                Catalogo de Categorias
+              <NavLink to="/productos" className={claseEnlace}>
+                Productos
               </NavLink>
             </li>
             <li>
-              <NavLink to="/carrito" className={claseEnlace}>
-                Mi Carrito
+              <NavLink to="/categorias" className={claseEnlace}>
+                Categorías
               </NavLink>
             </li>
+            {usuario && (
+              <>
+                <li>
+                  <NavLink to="/carrito" className={claseEnlace}>
+                    Mi carrito
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/mis-direcciones" className={claseEnlace}>
+                    Direcciones
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/mis-compras" className={claseEnlace}>
+                    Mis compras
+                  </NavLink>
+                </li>
+              </>
+            )}
           </ul>
         </nav>
-
-        {/* Práctica 16: aquí va quién inició sesión y el botón Salir. */}
         <div className="barra__sesion">
           {usuario ? (
             <>
-              <span className="barra_usuario">Hola, {usuario.nombre}</span>
+              <span className="barra__usuario">Hola, {usuario.nombre}</span>
               <button className="boton boton--secundario boton--chico" onClick={salir}>
                 Salir
               </button>
             </>
           ) : (
-            <Link to="/entrar" className="boton boton--chico">
-              Entrar
-            </Link>
+            <>
+              <Link to="/entrar" className="barra__enlace">
+                Entrar
+              </Link>
+              <Link to="/registro" className="boton boton--chico">
+                Crear cuenta
+              </Link>
+            </>
           )}
         </div>
       </div>

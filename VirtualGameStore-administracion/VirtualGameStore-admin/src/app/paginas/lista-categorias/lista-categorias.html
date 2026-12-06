@@ -1,0 +1,42 @@
+<div class="encabezado">
+  <h1>Gestion de Categorias</h1>
+  <a routerLink="/categorias/nuevo" class="boton--nuevo">+ Nueva Categoria</a>
+</div>
+<h4>Consulta, filtra y actualiza las Categorias para los Productos</h4>
+<section class="resumen">
+  <div class="resumen__dato">
+    <span class="resumen__numero">{{ catalogoCate.visibles().length }}</span>
+    <span class="resumen__texto">Categoria en el Catalogo</span>
+  </div>
+</section>
+<div class="buscador">
+  <input type="search" [formControl]="busqueda" placeholder="Buscar por Nombre" />
+  <span class="buscador__estado">
+    @if (catalogoCate.cargando()) {
+      Buscando...
+    }
+  </span>
+</div>
+@if (catalogoCate.error(); as error) {
+  <div class="aviso--error">{{ error }}</div>
+} @else if (catalogoCate.cargando()) {
+  <div class="rejilla">
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+  </div>
+} @else {
+  <div class="tablero">
+    <div class="rejilla">
+      @for (categoria of catalogoCate.visibles(); track categoria.idCategoria) {
+        <app-targeta-categoria
+          [categoria]="categoria"
+          [activa]="categoria.idCategoria === catalogoCate.seleccionada()?.idCategoria"
+          (seleccionar)="catalogoCate.seleccionar($event)"
+        ></app-targeta-categoria>
+      } @empty {
+        <p class="vacio">No hay Categorias Disponibles</p>
+      }
+    </div>
+  </div>
+}

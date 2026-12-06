@@ -27,7 +27,7 @@ export function useDireccion(id: number) {
     return () => {
       vigente = true;
     };
-  }, [intentando]);
+  }, [id, intentando]);
 
   function reintentar() {
     setCargando(true);

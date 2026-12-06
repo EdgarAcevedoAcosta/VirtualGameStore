@@ -1,52 +1,37 @@
-import { useCategorias } from "../hooks/useCategorias";
+import { Link } from "react-router";
 import { Cargando } from "../componentes/Cargando";
 import { MensajeError } from "../componentes/MensajeError";
+import { useCategorias } from "../hooks/useCategorias";
 
 export default function PaginaCategorias() {
-  const { cargando, error, reintentar } = useCategorias();
-  //const [genero, setGenero] = useState([]);
-  //const [distribuidor, setDistribuidor] = useState("");
-  /*
-  const TodosGeneros = [
-    "Acción",
-    "Aventura",
-    "Ciencia Ficción",
-    "Deporte",
-    "Terror",
-    "Fantasía",
-    "Shooter",
-  ];*/
-  //const DistribuidoresOpt = ["Nintendo", "RockStar", "Microsoft", "Sony"];
+  const { categorias, cargando, error, reintentar } = useCategorias();
   return (
     <>
       <section className="pagina__encabezado">
-        <h1>Catalogo de Categorias</h1>
-        {/* <p className="pagina__bajada">Elige una clase para ver sus horarios e inscribirte.</p>*/}
+        <h1>Catálogo de categorías</h1>
+        <p className="pagina__bajada">Elige una categoría para explorar sus videojuegos.</p>
       </section>
       {cargando && <Cargando />}
       {error && <MensajeError mensaje={error} onReintentar={reintentar} />}
       {!cargando && !error && (
-        <div className="rejilla">
-          <form>
-            <div className="targeta-categoria-filtro">
-              <div className="targeta-categoria-filtro filtros">
-                <div className=""></div>
-              </div>
-            </div>
-          </form>
-          {/* Aqui va estar la lista de videojuegos, sin categorias y con categorias 
-          {productos.map((p) => (
-            <Link key={p.idProducto} to={`/clases/${p.idProducto}`} className="tarjeta-clase">
-              
-              <div className="tarjeta-clase__cuerpo">
-                <span className="etiqueta etiqueta--fuerza">{p.precio}</span>
-                <span className="tarjeta-clase__titulo">{p.nombre}</span>
-                <span className="tarjeta-clase__meta">{p.stock}</span>
-              </div>
-            </Link>
-          ))}
-            */}
-        </div>
+        categorias.length === 0 ? (
+          <p className="aviso aviso--info">Todavía no hay categorías disponibles.</p>
+        ) : (
+          <div className="rejilla">
+            {categorias.map((categoria) => (
+              <Link
+                key={categoria.idCategoria}
+                to={`/productos?categoria=${categoria.idCategoria}`}
+                className="tarjeta-clase tarjeta-categoria"
+              >
+                <div className="tarjeta-clase__cuerpo">
+                  <span className="tarjeta-clase__titulo">{categoria.nombre}</span>
+                  <span className="tarjeta-clase__meta">Ver productos de esta categoría</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )
       )}
     </>
   );

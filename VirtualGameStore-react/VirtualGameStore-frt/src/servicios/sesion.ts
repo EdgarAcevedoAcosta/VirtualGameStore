@@ -3,18 +3,18 @@ import { api, type Sobre } from "./api";
 
 interface RespuestaToken {
   access_token: string;
-  usuario: Usuario;
+  usuario: Omit<Usuario, "idUsuario">;
 }
 
-export async function iniciarSesion(correo: string, contrasena: string): Promise<Sesion> {
-  const r = await api.post<Sobre<RespuestaToken>>("/auth/login", { correo, contrasena });
+export async function iniciarSesion(correo: string, password: string): Promise<Sesion> {
+  const r = await api.post<Sobre<RespuestaToken>>("/auth/login", { correo, password });
   return { token: r.data.data.access_token, usuario: r.data.data.usuario };
 }
 export async function registrarUsuario(
+  nombre: string,
   correo: string,
-  contrasena: string,
-  nombre: string
+  password: string
 ): Promise<Sesion> {
-  const r = await api.post<Sobre<RespuestaToken>>("/auth/registro", { correo, contrasena, nombre });
+  const r = await api.post<Sobre<RespuestaToken>>("/auth/registro", { nombre, correo, password });
   return { token: r.data.data.access_token, usuario: r.data.data.usuario };
 }

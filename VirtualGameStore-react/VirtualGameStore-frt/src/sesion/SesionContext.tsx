@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Sesion, Usuario } from "../Tipos";
 import * as servicio from "../servicios/sesion";
 
@@ -10,16 +10,53 @@ interface ValorSesion {
 }
 
 const SesionContext = createContext<ValorSesion | null>(null);
-function leerUsuario(): Usuario | null {
+function leerSesion(): Usuario | null {
+  const token = localStorage.getItem("token");
   const usuarioGuardado = localStorage.getItem("usuario");
-  return usuarioGuardado ? (JSON.parse(usuarioGuardado) as Usuario) : null;
+  if (!token || !usuarioGuardado) return null;
+
+  try {
+    const segmento = token.split(".")[1];
+    if (!segmento) return null;
+    const payload = JSON.parse(atob(segmento.replace(/-/g, "+").replace(/_/g, "/"))) as {
+      sub?: number;
+      exp?: number;
+    };
+    const usuario = JSON.parse(usuarioGuardado) as Omit<Usuario, "idUsuario">;
+    if (
+      typeof payload.sub !== "number" ||
+      typeof payload.exp !== "number" ||
+      payload.exp * 1000 <= Date.now() ||
+      !usuario.correo ||
+      !usuario.nombre
+    ) {
+      return null;
+    }
+    return { ...usuario, idUsuario: payload.sub };
+  } catch {
+    return null;
+  }
 }
 export function ProveedorSesion({ children }: { children: ReactNode }) {
-  const [usuario, setUsuario] = useState<Usuario | null>(leerUsuario);
+  const [usuario, setUsuario] = useState<Usuario | null>(leerSesion);
+  useEffect(() => {
+    function terminarSesion() {
+      setUsuario(null);
+    }
+    window.addEventListener("sesion-terminada", terminarSesion);
+    return () => window.removeEventListener("sesion-terminada", terminarSesion);
+  }, []);
+
   function guardar(sesion: Sesion) {
+    const segmento = sesion.token.split(".")[1];
+    if (!segmento) throw new Error("El servidor devolvió una sesión no válida.");
+    const payload = JSON.parse(atob(segmento.replace(/-/g, "+").replace(/_/g, "/"))) as {
+      sub?: number;
+    };
+    if (typeof payload.sub !== "number") throw new Error("La sesión no contiene un usuario válido.");
     localStorage.setItem("token", sesion.token);
     localStorage.setItem("usuario", JSON.stringify(sesion.usuario));
-    setUsuario(sesion.usuario);
+    setUsuario({ ...sesion.usuario, idUsuario: payload.sub });
   }
 
   async function entrar(correo: string, password: string) {

@@ -1,0 +1,29 @@
+<article
+  class="tarjeta-direccion"
+  [class.tarjeta-direccion--activa]="activa()"
+  (click)="seleccionar.emit(direccion())"
+>
+  <div class="tarjeta-direccion__cuerpo">
+    <h3 class="tarjeta-direccion__usuario">{{ nombreUsuario() }}</h3>
+    <p class="tarjeta-direccion__contx">{{ direccion().pais }}</p>
+    <p class="tarjeta-direccion__contx">{{ direccion().ciudad }}</p>
+    <p class="tarjeta-direccion__contx">{{ direccion().calle }}</p>
+    <p class="tarjeta-direccion__contx">{{ direccion().codigoPostal }}</p>
+    <div class="acciones">
+      <a [routerLink]="['/direcciones', direccion().idDireccion, 'editar']" class="boton editar"
+        ><img src="/edit.ico" alt="Editar" class="icon-delete" />Editar Direccion</a
+      >
+      <button
+        class="boton-eliminar"
+        type="button"
+        [disabled]="eliminando()"
+        (click)="$event.stopPropagation(); eliminar(direccion().idDireccion)"
+      >
+        <img src="/trash.ico" alt="Eliminar" class="icon-delete" />
+      </button>
+      @if (errorEliminar(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+  </div>
+</article>

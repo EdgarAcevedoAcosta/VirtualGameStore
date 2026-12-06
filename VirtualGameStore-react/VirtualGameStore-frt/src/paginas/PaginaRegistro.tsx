@@ -35,6 +35,9 @@ export default function PaginaRegistro() {
           className="campo__control"
           value={nombre}
           onChange={(e) => setNombre(e.target.value)}
+          maxLength={120}
+          autoComplete="name"
+          required
         />
       </label>
       <label className="campo">
@@ -44,6 +47,8 @@ export default function PaginaRegistro() {
           type="email"
           value={correo}
           onChange={(e) => setCorreo(e.target.value)}
+          autoComplete="email"
+          required
         />
       </label>
       <label className="campo">
@@ -53,6 +58,9 @@ export default function PaginaRegistro() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          minLength={8}
+          autoComplete="new-password"
+          required
         />
       </label>
       <button className="boton boton--ancho" type="submit" disabled={enviando}>

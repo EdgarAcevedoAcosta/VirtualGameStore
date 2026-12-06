@@ -597,3 +597,124 @@ a:hover {
     height: 120px;
   }
 }
+
+.catalogo__filtros {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.catalogo__filtros .campo {
+  margin-bottom: 0;
+}
+.catalogo__busqueda {
+  flex: 1;
+}
+.catalogo__categoria {
+  width: min(280px, 40%);
+}
+.catalogo__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.producto__precio {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--tinta);
+}
+.producto__acciones {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8rem;
+}
+.producto__acciones .campo {
+  width: 100px;
+  margin: 0;
+}
+.carrito {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 1.5rem;
+  align-items: start;
+}
+.carrito__lista,
+.direcciones {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.carrito__item,
+.direccion {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem;
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+}
+.carrito__imagen {
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.carrito__info {
+  display: grid;
+  flex: 1;
+  gap: 0.2rem;
+}
+.carrito__nombre {
+  font-weight: 700;
+}
+.carrito__subtotal {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.carrito__cantidad {
+  width: 90px;
+}
+.carrito__resumen {
+  padding: 1rem;
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+.carrito__resumen h2 {
+  margin-bottom: 1rem;
+}
+.direccion {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+@media (max-width: 760px) {
+  .carrito {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .catalogo__filtros {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .catalogo__categoria {
+    width: 100%;
+  }
+  .carrito__item {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .carrito__info {
+    min-width: calc(100% - 110px);
+  }
+  .carrito__cantidad {
+    flex: 1;
+  }
+}

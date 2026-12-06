@@ -3,6 +3,7 @@
 // para no tener que traer toda la informacion de cada entidad
 
 export interface Usuario {
+  idUsuario: number;
   correo: string;
   nombre: string;
   rol: "admin" | "cliente";
@@ -10,7 +11,7 @@ export interface Usuario {
 
 export interface Sesion {
   token: string;
-  usuario: Usuario;
+  usuario: Omit<Usuario, "idUsuario">;
 }
 // las demas si llevan id
 
@@ -25,6 +26,7 @@ export interface Producto {
   precio: number;
   stock: number;
   imagenUrl: string;
+  categorias: Categoria[];
 }
 
 export interface CategoriaProducto {
@@ -44,7 +46,7 @@ export interface Direccion {
 export interface Carrito {
   idCarrito: number;
   idUsuario: number;
-  productoCarrito: ProductoCarrito[];
+  productosCarrito: (ProductoCarrito & { producto: Producto })[];
   total: number;
 }
 
@@ -60,6 +62,6 @@ export interface Compra {
   idDireccion: number;
   fecha: Date;
   total: number;
-  estado: "pendiente" | "enviado" | "entregado" | "cancelado";
+  estado: "pendiente" | "procesando" | "enviando" | "entregado" | "cancelado";
   idCarrito: number;
 }

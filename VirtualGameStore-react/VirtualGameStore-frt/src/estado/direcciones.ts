@@ -7,17 +7,17 @@ interface EstadoDireccion {
   lista: Direccion[];
   cargando: boolean;
   error: string | null;
-  cargar: () => Promise<void>;
+  cargar: (idUsuario: number) => Promise<void>;
   vaciar: () => void;
 }
 export const useDirecciones = create<EstadoDireccion>()((set) => ({
   lista: [],
   cargando: true,
   error: null,
-  cargar: async () => {
+  cargar: async (idUsuario) => {
     set({ cargando: true, error: null });
     try {
-      set({ lista: await traerMisDirecciones() });
+      set({ lista: await traerMisDirecciones(idUsuario) });
     } catch (error) {
       set({ error: mensajeDeError(error, "No se pudieron cargar tus direcciones") });
     } finally {

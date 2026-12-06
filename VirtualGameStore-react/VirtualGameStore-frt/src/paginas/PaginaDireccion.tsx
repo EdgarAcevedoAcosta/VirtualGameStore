@@ -1,35 +1,55 @@
+import { useEffect } from "react";
 import { Link } from "react-router";
 import { Cargando } from "../componentes/Cargando";
 import { MensajeError } from "../componentes/MensajeError";
 import { useDirecciones } from "../estado/direcciones";
+import { useSesion } from "../sesion/SesionContext";
 
 export default function PaginaDirecciones() {
-  const { lista: direcciones, cargando, error, cargar: reintentar } = useDirecciones();
+  const { usuario } = useSesion();
+  const { lista: direcciones, cargando, error, cargar } = useDirecciones();
+
+  useEffect(() => {
+    if (usuario) void cargar(usuario.idUsuario);
+  }, [cargar, usuario]);
+
   if (cargando) return <Cargando />;
-  if (error) return <MensajeError mensaje={error} onReintentar={reintentar} />;
+  if (error) {
+    return (
+      <MensajeError
+        mensaje={error}
+        onReintentar={() => {
+          if (usuario) void cargar(usuario.idUsuario);
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <section className="pagina__encabezado">
-        <h1>Mis Direcciones</h1>
+        <h1>Mis direcciones</h1>
         <p className="pagina__bajada">
           {direcciones.length === 0
-            ? "Todavia no tienes ninguna Dirección"
-            : `Tienes ${direcciones.length} direcciones creadas`}
+            ? "Todavía no tienes direcciones guardadas."
+            : `Tienes ${direcciones.length} dirección${direcciones.length === 1 ? "" : "es"}.`}
         </p>
+        <Link className="boton" to="/registrar-direccion">
+          Agregar dirección
+        </Link>
       </section>
-
-      <ul className="direcciones">
-        {/* Aqui implementar una tabla, calle, pais, ciudad */}
-        {direcciones.map((i) => (
-          <li className="direcciones">
-            <div>
-              <Link to={`/direcciones/${i.idDireccion}`} className="direccion_usuario">
-                {i.calle}
-              </Link>
-            </div>
-          </li>
-        ))}
-      </ul>
+      {direcciones.length > 0 && (
+        <ul className="direcciones">
+          {direcciones.map((direccion) => (
+            <li className="direccion" key={direccion.idDireccion}>
+              <strong>{direccion.calle}</strong>
+              <span>
+                {direccion.ciudad}, {direccion.pais} · CP {direccion.codigoPostal}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

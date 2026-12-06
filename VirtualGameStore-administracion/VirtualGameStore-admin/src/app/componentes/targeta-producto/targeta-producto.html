@@ -1,0 +1,45 @@
+<article
+  class="tarjeta-producto"
+  [class.tarjeta-producto--activa]="activa()"
+  (click)="seleccionar.emit(producto())"
+>
+  <img [src]="apiUrl + producto().imagenUrl" [alt]="producto().nombre" class="imagen-producto" />
+  <div class="tarjeta-producto__cuerpo">
+    <h3 class="tarjeta-producto__nombre">{{ producto().nombre }}</h3>
+    <p class="tarjeta-producto__desc">{{ producto().descripcion }}</p>
+    @if (producto().categorias.length) {
+      <div class="caracteristicas">
+        @for (categoria of producto().categorias; track categoria.idCategoria) {
+          <p [class]="'etiqueta--' + categoria.nombre">
+            • {{ categoria.nombre }}{{ $last ? ' ' : ' ' }}
+          </p>
+        }
+      </div>
+    }
+    <div class="caracteristicas">
+      <p class="tarjeta-producto__precio">{{ producto().precio }} $</p>
+      @if (producto().stock <= 0) {
+        <p class="tarjeta-producto__stock sin-stock">• Sin Stock</p>
+      } @else {
+        <p class="tarjeta-producto__stock stock">• {{ producto().stock }} Disponibles</p>
+      }
+    </div>
+    <div class="acciones">
+      <a [routerLink]="['/productos', producto().idProducto, 'editar']" class="boton editar"
+        ><img src="/edit.ico" alt="Editar" class="icon-delete" /> Editar Productos</a
+      >
+      <button
+        class="boton-eliminar"
+        type="button"
+        [disabled]="eliminando()"
+        (click)="$event.stopPropagation(); eliminar(producto().idProducto)"
+      >
+        <img src="/trash.ico" alt="Eliminar" class="icon-delete" />
+      </button>
+      @if (errorEliminar(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+  </div>
+  <!-- Pude ser que esto lo cambie para que cuando este activo se vea como alado del nombre un estado-->
+</article>

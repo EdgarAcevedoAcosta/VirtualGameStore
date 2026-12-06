@@ -1,0 +1,56 @@
+<div class="encabezado">
+  <h1>Gestion de Compras</h1>
+  <a routerLink="/compras/nuevo" class="boton--nuevo">+ Nueva Compra</a>
+</div>
+<h4>Consulta, filtra y actualiza las compras de tus usuarios</h4>
+<section class="resumen">
+  <div class="resumen__dato">
+    <span class="resumen__numero">{{ catalogoCompra.visibles().length }}</span>
+    <span class="resumen__texto">Compras en el Catalogo</span>
+  </div>
+</section>
+
+<app-filtro-compras></app-filtro-compras>
+@if (errorUsuarios(); as error) {
+  <div class="aviso--error" role="alert">{{ error }}</div>
+}
+@if (errorDirecciones(); as error) {
+  <div class="aviso--error" role="alert">{{ error }}</div>
+}
+@if (catalogoCompra.error(); as error) {
+  <div class="aviso--error">{{ error }}</div>
+} @else if (catalogoCompra.cargando()) {
+  <div class="rejilla">
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+  </div>
+} @else {
+  <div class="tablero">
+    <div class="rejilla">
+      @for (compra of catalogoCompra.visibles(); track compra.idCompra) {
+        <app-targeta-compra
+          [compra]="compra"
+          [nombreUsuario]="nombreUsuario(compra.idUsuario)"
+          [direccionCompleta]="direccionCompleta(compra.idDireccion)"
+          [activa]="compra.idCompra === catalogoCompra.seleccionada()?.idCompra"
+          (seleccionar)="catalogoCompra.seleccionar($event)"
+        ></app-targeta-compra>
+      } @empty {
+        <p class="vacio">No hay Compras Disponibles</p>
+      }
+    </div>
+    <!--
+    <aside class="targeta lateral">
+      @if (catalogo.seleccionado(); as c) {
+        <img [src]="apiUrl + c.imagen" [alt]="c.nombre" />
+        <h2>{{ c.nombre }}</h2>
+        <p>{{ c.descripcion }}</p>
+        <div class="actiones">
+          <a [routerLink]="['/clases', c.id, 'editar']" class="boton">Editar</a>
+          <button (click)="eliminar(c.id)">Eliminar</button>
+        </div>
+      }
+    </aside>-->
+  </div>
+}
