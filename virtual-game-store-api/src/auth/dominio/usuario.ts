@@ -1,0 +1,21 @@
+export interface Usuario {
+  idUsuario: number;
+  correo: string;
+  nombre: string;
+  // Se llama passwordHash y no password: con ese nombre es imposible
+  // guardar la contrasena en claro por descuido.
+  passwordHash: string;
+  rol: string;
+  creadoEn: Date;
+}
+
+// Lo que se manda a guardar: todo menos lo que pone el repositorio.
+export type NuevoUsuario = Omit<Usuario, 'idUsuario' | 'creadoEn'>;
+
+// Lo que viaja DENTRO del token. NO va cifrado: cualquiera lo lee en
+// jwt.io, asi que aqui no va nada secreto (ni el hash).
+export interface PayloadJwt {
+  sub: number; // "subject": el id del usuario (nombre estandar, RFC 7519)
+  correo: string;
+  rol: string;
+}
