@@ -1,5 +1,7 @@
 # Virtual Game Store móvil
 
+video: https://youtu.be/eAz1ggC_wOg
+
 Aplicación móvil de la tienda, construida con React Native, TypeScript y Expo. La interfaz usa componentes nativos, hooks para el estado de pantalla y servicios Axios para conectarse con la API.
 
 ## Ejecutar con Expo Go
@@ -16,7 +18,7 @@ Define `EXPO_PUBLIC_API_URL` en `.env` con la URL accesible de la API. En un tel
 ## Funcionalidades
 
 - Catálogo, búsqueda por nombre, filtros por categoría y detalle de videojuegos.
-- Registro e inicio de sesión; la sesión se conserva en el almacenamiento seguro de Expo.
+- Registro e inicio de sesión: la sesión se conserva en el almacenamiento seguro de Expo.
 - Carrito editable, selección de dirección y confirmación de compra.
 - Administración de direcciones e historial de compras.
 
