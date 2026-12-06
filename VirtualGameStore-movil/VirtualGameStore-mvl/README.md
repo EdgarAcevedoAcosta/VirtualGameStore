@@ -1,5 +1,5 @@
 # Virtual Game Store móvil
-
+#En la rama de Main ya se actualizo esta parte vienen los archivos pdf de imágenes y partes del movil y el video
 Aplicación móvil de la tienda, construida con React Native, TypeScript y Expo. La interfaz usa componentes nativos, hooks para el estado de pantalla y servicios Axios para conectarse con la API.
 
 ## Ejecutar con Expo Go
