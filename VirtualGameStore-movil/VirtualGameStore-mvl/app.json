@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Virtual Game Store",
+    "slug": "virtual-game-store-movil",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "acevedo.edgar.virtualgamestore",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": []
+  }
+}
