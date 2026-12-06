@@ -1,0 +1,329 @@
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import type { Usuario } from "../Tipos";
+import { Aviso, Boton, Campo, Cargando, colores, formatearMoneda, Tarjeta, Titulo } from "../componentes/UI";
+import { useCompras } from "../hooks/useCompras";
+import { useDirecciones } from "../hooks/useDirecciones";
+import { mensajeDeError } from "../servicios/api";
+import { registrarDireccion } from "../servicios/direcciones/POSTDirecciones";
+
+type VistaCuenta = "inicio" | "entrar" | "registro" | "direcciones" | "compras";
+
+export function PantallaCuenta({
+  usuario,
+  cargandoSesion,
+  onEntrar,
+  onRegistrar,
+  onSalir,
+  onSesionIniciada,
+}: {
+  usuario: Usuario | null;
+  cargandoSesion: boolean;
+  onEntrar: (correo: string, password: string) => Promise<void>;
+  onRegistrar: (nombre: string, correo: string, password: string) => Promise<void>;
+  onSalir: () => Promise<void>;
+  onSesionIniciada: () => void;
+}) {
+  const [vista, setVista] = useState<VistaCuenta>("inicio");
+  const [errorSalida, setErrorSalida] = useState<string | null>(null);
+
+  if (cargandoSesion && !usuario) return <Cargando mensaje="Recuperando tu sesión..." />;
+  if (usuario && vista === "direcciones") {
+    return <PantallaDirecciones usuario={usuario} onVolver={() => setVista("inicio")} />;
+  }
+  if (usuario && vista === "compras") {
+    return <PantallaCompras usuario={usuario} onVolver={() => setVista("inicio")} />;
+  }
+  if (usuario) {
+    return (
+      <ScrollView contentContainerStyle={estilos.contenido}>
+        <Titulo titulo={`Hola, ${usuario.nombre}`} descripcion={usuario.correo} />
+        {errorSalida && <Aviso mensaje={errorSalida} />}
+        <Boton texto="Mis direcciones" onPress={() => setVista("direcciones")} secundario />
+        <Boton texto="Historial de compras" onPress={() => setVista("compras")} secundario />
+        <Boton
+          texto="Cerrar sesión"
+          onPress={() => {
+            void onSalir()
+              .then(() => setErrorSalida(null))
+              .catch((e: unknown) =>
+                setErrorSalida(mensajeDeError(e, "No se pudo cerrar la sesión."))
+              );
+          }}
+          secundario
+        />
+      </ScrollView>
+    );
+  }
+  if (vista === "entrar" || vista === "registro") {
+    return (
+      <FormularioSesion
+        modo={vista}
+        onCambiarModo={() => setVista(vista === "entrar" ? "registro" : "entrar")}
+        onVolver={() => setVista("inicio")}
+        onEntrar={onEntrar}
+        onRegistrar={onRegistrar}
+        onSesionIniciada={onSesionIniciada}
+      />
+    );
+  }
+  return (
+    <VistaInicial
+      onEntrar={() => setVista("entrar")}
+      onRegistrar={() => setVista("registro")}
+    />
+  );
+}
+
+function VistaInicial({
+  onEntrar,
+  onRegistrar,
+}: {
+  onEntrar: () => void;
+  onRegistrar: () => void;
+}) {
+  return (
+    <ScrollView contentContainerStyle={estilos.contenido}>
+      <Titulo titulo="Tu cuenta" descripcion="Inicia sesión para comprar y consultar tus pedidos." />
+      <Boton texto="Iniciar sesión" onPress={onEntrar} />
+      <Boton texto="Crear cuenta" onPress={onRegistrar} secundario />
+    </ScrollView>
+  );
+}
+
+function FormularioSesion({
+  modo,
+  onCambiarModo,
+  onVolver,
+  onEntrar,
+  onRegistrar,
+  onSesionIniciada,
+}: {
+  modo: "entrar" | "registro";
+  onCambiarModo: () => void;
+  onVolver: () => void;
+  onEntrar: (correo: string, password: string) => Promise<void>;
+  onRegistrar: (nombre: string, correo: string, password: string) => Promise<void>;
+  onSesionIniciada: () => void;
+}) {
+  const [nombre, setNombre] = useState("");
+  const [correo, setCorreo] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const esRegistro = modo === "registro";
+
+  async function enviar() {
+    setError(null);
+    setEnviando(true);
+    try {
+      if (esRegistro) await onRegistrar(nombre.trim(), correo.trim(), password);
+      else await onEntrar(correo.trim(), password);
+      onSesionIniciada();
+    } catch (e) {
+      setError(mensajeDeError(e, esRegistro ? "No se pudo crear la cuenta." : "No se pudo iniciar sesión."));
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+      <Boton texto="← Volver" onPress={onVolver} secundario />
+      <Titulo titulo={esRegistro ? "Crear cuenta" : "Iniciar sesión"} />
+      {error && <Aviso mensaje={error} />}
+      {esRegistro && (
+        <Campo
+          etiqueta="Nombre"
+          value={nombre}
+          onChangeText={setNombre}
+          autoCapitalize="words"
+          maxLength={120}
+          autoComplete="name"
+        />
+      )}
+      <Campo
+        etiqueta="Correo"
+        value={correo}
+        onChangeText={setCorreo}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+      />
+      <Campo
+        etiqueta={esRegistro ? "Contraseña (8 caracteres o más)" : "Contraseña"}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete={esRegistro ? "new-password" : "current-password"}
+      />
+      <Boton
+        texto={esRegistro ? "Crear cuenta" : "Entrar"}
+        onPress={() => void enviar()}
+        cargando={enviando}
+        disabled={
+          !correo.trim() ||
+          !password ||
+          (esRegistro && (!nombre.trim() || password.length < 8))
+        }
+      />
+      <Boton
+        texto={esRegistro ? "Ya tengo cuenta" : "No tengo cuenta"}
+        onPress={onCambiarModo}
+        secundario
+        disabled={enviando}
+      />
+    </ScrollView>
+  );
+}
+
+function PantallaDirecciones({
+  usuario,
+  onVolver,
+}: {
+  usuario: Usuario;
+  onVolver: () => void;
+}) {
+  const { direcciones, cargando, error, reintentar } = useDirecciones(usuario.idUsuario);
+  const [agregando, setAgregando] = useState(false);
+  const [calle, setCalle] = useState("");
+  const [ciudad, setCiudad] = useState("");
+  const [pais, setPais] = useState("");
+  const [codigoPostal, setCodigoPostal] = useState("");
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false);
+
+  async function guardarDireccion() {
+    setErrorAccion(null);
+    setGuardando(true);
+    try {
+      await registrarDireccion(
+        calle.trim(),
+        ciudad.trim(),
+        codigoPostal.trim(),
+        pais.trim(),
+        usuario.idUsuario
+      );
+      setCalle("");
+      setCiudad("");
+      setPais("");
+      setCodigoPostal("");
+      setAgregando(false);
+      reintentar();
+    } catch (e) {
+      setErrorAccion(mensajeDeError(e, "No se pudo registrar la dirección."));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+      <Boton texto="← Volver a cuenta" onPress={onVolver} secundario />
+      <Titulo titulo="Mis direcciones" descripcion="Direcciones guardadas para tus entregas." />
+      {error && <Aviso mensaje={error} />}
+      {errorAccion && <Aviso mensaje={errorAccion} />}
+      {cargando ? (
+        <Cargando />
+      ) : (
+        <>
+          {direcciones.length === 0 ? (
+            <Aviso mensaje="Todavía no tienes direcciones guardadas." tipo="info" />
+          ) : (
+            <View style={estilos.lista}>
+              {direcciones.map((direccion) => (
+                <Tarjeta key={direccion.idDireccion}>
+                  <View style={estilos.cuerpoTarjeta}>
+                    <Text style={estilos.nombre}>{direccion.calle}</Text>
+                    <Text style={estilos.descripcion}>
+                      {direccion.ciudad}, {direccion.pais} · CP {direccion.codigoPostal}
+                    </Text>
+                  </View>
+                </Tarjeta>
+              ))}
+            </View>
+          )}
+          {error && <Boton texto="Reintentar" onPress={reintentar} secundario />}
+        </>
+      )}
+      {agregando ? (
+        <>
+          <Campo etiqueta="Calle y número" value={calle} onChangeText={setCalle} maxLength={120} />
+          <Campo etiqueta="Ciudad" value={ciudad} onChangeText={setCiudad} maxLength={120} />
+          <Campo etiqueta="País" value={pais} onChangeText={setPais} maxLength={120} />
+          <Campo
+            etiqueta="Código postal"
+            value={codigoPostal}
+            onChangeText={setCodigoPostal}
+            maxLength={5}
+            keyboardType="number-pad"
+          />
+          <Boton
+            texto="Guardar dirección"
+            onPress={() => void guardarDireccion()}
+            cargando={guardando}
+            disabled={!calle.trim() || !ciudad.trim() || !pais.trim() || !codigoPostal.trim()}
+          />
+          <Boton texto="Cancelar" onPress={() => setAgregando(false)} secundario disabled={guardando} />
+        </>
+      ) : (
+        <Boton texto="Agregar dirección" onPress={() => setAgregando(true)} />
+      )}
+    </ScrollView>
+  );
+}
+
+function PantallaCompras({
+  usuario,
+  onVolver,
+}: {
+  usuario: Usuario;
+  onVolver: () => void;
+}) {
+  const { compras, cargando, error, reintentar } = useCompras(usuario.idUsuario);
+  return (
+    <ScrollView contentContainerStyle={estilos.contenido}>
+      <Boton texto="← Volver a cuenta" onPress={onVolver} secundario />
+      <Titulo titulo="Mis compras" descripcion="Consulta el estado y el total de tus pedidos." />
+      {cargando && <Cargando />}
+      {error && (
+        <>
+          <Aviso mensaje={error} />
+          <Boton texto="Reintentar" onPress={reintentar} secundario />
+        </>
+      )}
+      {!cargando && !error && compras.length === 0 && (
+        <Aviso mensaje="Todavía no tienes compras." tipo="info" />
+      )}
+      {!cargando && !error && (
+        <View style={estilos.lista}>
+          {compras.map((compra) => (
+            <Tarjeta key={compra.idCompra}>
+              <View style={estilos.cuerpoTarjeta}>
+                <View style={estilos.compraCabecera}>
+                  <View>
+                    <Text style={estilos.nombre}>Compra #{compra.idCompra}</Text>
+                    <Text style={estilos.descripcion}>
+                      {new Date(compra.fecha).toLocaleDateString("es-MX")} · {compra.estado}
+                    </Text>
+                  </View>
+                  <Text style={estilos.total}>{formatearMoneda(compra.total)}</Text>
+                </View>
+              </View>
+            </Tarjeta>
+          ))}
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+const estilos = StyleSheet.create({
+  contenido: { padding: 16, paddingBottom: 28, gap: 14 },
+  lista: { gap: 10 },
+  cuerpoTarjeta: { padding: 12 },
+  nombre: { color: colores.texto, fontSize: 15, fontWeight: "700" },
+  descripcion: { color: colores.textoSuave, fontSize: 13, marginTop: 4 },
+  total: { color: colores.acento, fontSize: 15, fontWeight: "800" },
+  compraCabecera: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+});
