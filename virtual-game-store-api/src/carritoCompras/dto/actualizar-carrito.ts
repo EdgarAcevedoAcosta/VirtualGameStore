@@ -1,7 +1,7 @@
 import {
   IsOptional,
   IsNotEmpty,
-  IsDecimal,
+  IsNumber,
   MaxLength,
   IsInt,
 } from 'class-validator';
@@ -10,7 +10,7 @@ export class ActualizarCarritoDto {
   @IsOptional()
   idUsuario?: number;
 
-  @IsDecimal()
+  @IsNumber()
   @IsNotEmpty()
   total?: number;
 }

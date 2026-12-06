@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ProductoCarritoRepository } from '../entidades/producto-carrito.repository';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { ActualizarProductoCarritoDto } from '../dto/actualizar-producto-carrito';
 import { AgregarProductoCarritoDto } from '../dto/agregar-producto-carrito';
 import { ProductoCarrito } from '../entidades/entidades';
@@ -56,14 +56,9 @@ export class ProductoCarritoPrismaRepository implements ProductoCarritoRepositor
     })) as ProductoCarrito;
   }
   async eliminarProductoCarrito(idProductoCarrito: number): Promise<boolean> {
-    const i = this.prisma.productoCarrito.findUnique({
+    const resultado = await this.prisma.productoCarrito.deleteMany({
       where: { idProductoCarrito },
     });
-    if (!i) {
-      return false;
-    } else {
-      this.prisma.productoCarrito.delete({ where: { idProductoCarrito } });
-      return true;
-    }
+    return resultado.count > 0;
   }
 }

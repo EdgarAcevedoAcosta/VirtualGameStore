@@ -4,7 +4,7 @@ import { Cargando } from "../componentes/Cargando";
 import { useMiCarrito } from "../hooks/useCarrito";
 import { useSesion } from "../sesion/SesionContext";
 import { useDirecciones } from "../estado/direcciones";
-import { cambiarCantidad, quitarDelCarrito, vaciarCarrito } from "../servicios/carritos/GETCarritos";
+import { cambiarCantidad, quitarDelCarrito } from "../servicios/carritos/GETCarritos";
 import { crearCompra } from "../servicios/compras/GETCompras";
 import { mensajeDeError, urlImagen } from "../servicios/api";
 
@@ -77,14 +77,6 @@ export default function PaginaCarrito() {
         idCarrito: carrito.idCarrito,
       });
       setCompraRegistrada(compra.idCompra);
-      try {
-        await vaciarCarrito(carrito);
-      } catch (e) {
-        setErrorAccion(
-          `La compra quedó registrada, pero no se pudo vaciar el carrito. No vuelvas a enviar esta compra. ${mensajeDeError(e, "Error al limpiar el carrito.")}`
-        );
-        return;
-      }
       reintentar();
     } catch (e) {
       setErrorAccion(mensajeDeError(e, "No se pudo completar la compra."));

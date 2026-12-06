@@ -4,14 +4,14 @@ import {
   IsString,
   MaxLength,
   IsInt,
-  IsDecimal,
+  IsNumber,
 } from 'class-validator';
 export class AnadirCarritoDto {
   @IsInt()
   @IsOptional()
   idUsuario: number;
 
-  @IsDecimal()
+  @IsNumber()
   @IsNotEmpty()
   total: number;
 }

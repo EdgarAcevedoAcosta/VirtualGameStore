@@ -38,8 +38,6 @@ export class ProductoCarritoService {
   }
 
   async eliminarProductoCarrito(idProductoCarrito: number): Promise<boolean> {
-    await this.repo.eliminarProductoCarrito(idProductoCarrito);
-    const producto = await this.repo.buscarPorId(idProductoCarrito);
-    return producto == null;
+    return this.repo.eliminarProductoCarrito(idProductoCarrito);
   }
 }
