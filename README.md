@@ -1,6 +1,9 @@
 Presentación:
 https://canva.link/fzk6ekmcbji4w3t 
 
+## Documentación técnica
+
+- [Arquitectura y flujos de Virtual Game Store](./ARQUITECTURA.md)
 
 #Cierre del Proyecto
 
