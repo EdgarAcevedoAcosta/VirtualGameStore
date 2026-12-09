@@ -1,14 +1,14 @@
 Presentación:
 https://canva.link/fzk6ekmcbji4w3t 
 
+# Documento de cierre con el recorrido completo: el dominio, el servicio, el portal, el panel y la aplicación móvil, y cómo encaja cada pieza con las demás.
+
 ## Documentación técnica
 
 - [Arquitectura y flujos de Virtual Game Store](./ARQUITECTURA.md)
 Este si le pedí a una iA para que me Ayudara, pero solo para los diagramas, para obtener una vista mas general.
  
 # Cierre del Proyecto
-
-# Documento de cierre con el recorrido completo: el dominio, el servicio, el portal, el panel y la aplicación móvil, y cómo encaja cada pieza con las demás.
 
 # Las decisiones que el equipo cambiaría si empezara de nuevo, y por qué. Es la parte del documento que más se lee al calificar.
 ## Creo que sería pensar más a futuro.
