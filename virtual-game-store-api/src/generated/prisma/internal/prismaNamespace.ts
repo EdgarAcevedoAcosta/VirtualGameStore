@@ -400,6 +400,7 @@ export const ModelName = {
   Categoria: 'Categoria',
   Producto: 'Producto',
   Usuario: 'Usuario',
+  SesionQr: 'SesionQr',
   Direccion: 'Direccion',
   Compra: 'Compra',
   ProductoCarrito: 'ProductoCarrito',
@@ -419,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "categoria" | "producto" | "usuario" | "direccion" | "compra" | "productoCarrito" | "carritoCompra"
+    modelProps: "categoria" | "producto" | "usuario" | "sesionQr" | "direccion" | "compra" | "productoCarrito" | "carritoCompra"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -618,6 +619,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UsuarioCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UsuarioCountAggregateOutputType> | number
+        }
+      }
+    }
+    SesionQr: {
+      payload: Prisma.$SesionQrPayload<ExtArgs>
+      fields: Prisma.SesionQrFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SesionQrFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SesionQrFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload>
+        }
+        findFirst: {
+          args: Prisma.SesionQrFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SesionQrFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload>
+        }
+        findMany: {
+          args: Prisma.SesionQrFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload>[]
+        }
+        create: {
+          args: Prisma.SesionQrCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload>
+        }
+        createMany: {
+          args: Prisma.SesionQrCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SesionQrDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload>
+        }
+        update: {
+          args: Prisma.SesionQrUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload>
+        }
+        deleteMany: {
+          args: Prisma.SesionQrDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SesionQrUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SesionQrUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SesionQrPayload>
+        }
+        aggregate: {
+          args: Prisma.SesionQrAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSesionQr>
+        }
+        groupBy: {
+          args: Prisma.SesionQrGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SesionQrGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SesionQrCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SesionQrCountAggregateOutputType> | number
         }
       }
     }
@@ -958,6 +1025,16 @@ export const UsuarioScalarFieldEnum = {
 export type UsuarioScalarFieldEnum = (typeof UsuarioScalarFieldEnum)[keyof typeof UsuarioScalarFieldEnum]
 
 
+export const SesionQrScalarFieldEnum = {
+  codigoHash: 'codigoHash',
+  expiraEn: 'expiraEn',
+  aprobadoPor: 'aprobadoPor',
+  consumidoEn: 'consumidoEn'
+} as const
+
+export type SesionQrScalarFieldEnum = (typeof SesionQrScalarFieldEnum)[keyof typeof SesionQrScalarFieldEnum]
+
+
 export const DireccionScalarFieldEnum = {
   idDireccion: 'idDireccion',
   calle: 'calle',
@@ -1038,6 +1115,21 @@ export const UsuarioOrderByRelevanceFieldEnum = {
 export type UsuarioOrderByRelevanceFieldEnum = (typeof UsuarioOrderByRelevanceFieldEnum)[keyof typeof UsuarioOrderByRelevanceFieldEnum]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const SesionQrOrderByRelevanceFieldEnum = {
+  codigoHash: 'codigoHash'
+} as const
+
+export type SesionQrOrderByRelevanceFieldEnum = (typeof SesionQrOrderByRelevanceFieldEnum)[keyof typeof SesionQrOrderByRelevanceFieldEnum]
+
+
 export const DireccionOrderByRelevanceFieldEnum = {
   calle: 'calle',
   ciudad: 'ciudad',
@@ -1053,14 +1145,6 @@ export const CompraOrderByRelevanceFieldEnum = {
 } as const
 
 export type CompraOrderByRelevanceFieldEnum = (typeof CompraOrderByRelevanceFieldEnum)[keyof typeof CompraOrderByRelevanceFieldEnum]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 
@@ -1250,6 +1334,7 @@ export type GlobalOmitConfig = {
   categoria?: Prisma.CategoriaOmit
   producto?: Prisma.ProductoOmit
   usuario?: Prisma.UsuarioOmit
+  sesionQr?: Prisma.SesionQrOmit
   direccion?: Prisma.DireccionOmit
   compra?: Prisma.CompraOmit
   productoCarrito?: Prisma.ProductoCarritoOmit

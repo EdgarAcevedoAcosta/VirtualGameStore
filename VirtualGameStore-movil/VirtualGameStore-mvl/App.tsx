@@ -16,7 +16,7 @@ function App() {
   const [productoId, setProductoId] = useState<number | null>(null);
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
   const [volverTrasEntrar, setVolverTrasEntrar] = useState<Pantalla>("cuenta");
-  const { usuario, cargando, errorSesion, entrar, registrar, salir } = useSesion();
+  const { usuario, cargando, errorSesion, entrar, registrar, aprobarQr, salir } = useSesion();
 
   function solicitarSesion() {
     setVolverTrasEntrar(pantalla);
@@ -66,6 +66,7 @@ function App() {
               onEntrar={entrar}
               onRegistrar={registrar}
               onSalir={salir}
+              onAprobarQr={aprobarQr}
               onSesionIniciada={sesionIniciada}
             />
           )}

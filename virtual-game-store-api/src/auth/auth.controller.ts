@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { LoginDto, RegistroDto, TokenDto } from './dto/auth.dto';
+import { CodigoQrDto, LoginDto, RegistroDto, TokenDto } from './dto/auth.dto';
 import { Publico } from './decoradores/publico-decorador';
 import { UsuarioActual } from './decoradores/usuario-actual.decorador';
 import type { PayloadJwt } from './dominio/usuario';
@@ -23,6 +23,31 @@ export class AuthController {
   @HttpCode(200) // un login no "crea" nada: 200, no 201
   login(@Body() dto: LoginDto): Promise<TokenDto> {
     return this.auth.login(dto);
+  }
+
+  @Publico()
+  @Post('qr/iniciar')
+  @HttpCode(201)
+  iniciarQr(): Promise<{ codigo: string; expiraEn: Date }> {
+    return this.auth.iniciarQr();
+  }
+
+  @Post('qr/aprobar')
+  @HttpCode(200)
+  aprobarQr(
+    @Body() dto: CodigoQrDto,
+    @UsuarioActual() usuario: PayloadJwt,
+  ): Promise<{ estado: 'aprobado' }> {
+    return this.auth.aprobarQr(dto.codigo, usuario);
+  }
+
+  @Publico()
+  @Post('qr/consultar')
+  @HttpCode(200)
+  consultarQr(
+    @Body() dto: CodigoQrDto,
+  ): Promise<Awaited<ReturnType<AuthService['consultarQr']>>> {
+    return this.auth.consultarQr(dto.codigo);
   }
 
   // Protegida (no tiene @Publico). Regresa lo que venia dentro del token:

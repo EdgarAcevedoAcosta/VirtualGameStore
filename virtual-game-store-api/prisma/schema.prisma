@@ -50,6 +50,17 @@ model Usuario{
 
   @@map("usuarios")
 }
+
+model SesionQr {
+  codigoHash  String    @id @db.Char(64)
+  expiraEn    DateTime
+  aprobadoPor Int?
+  consumidoEn DateTime?
+
+  @@index([expiraEn])
+  @@map("sesionesQr")
+}
+
 model Direccion{
   idDireccion Int @id @default(autoincrement())
   calle String @db.VarChar(50)

@@ -54,6 +54,7 @@ export const ModelName = {
   Categoria: 'Categoria',
   Producto: 'Producto',
   Usuario: 'Usuario',
+  SesionQr: 'SesionQr',
   Direccion: 'Direccion',
   Compra: 'Compra',
   ProductoCarrito: 'ProductoCarrito',
@@ -108,6 +109,16 @@ export const UsuarioScalarFieldEnum = {
 } as const
 
 export type UsuarioScalarFieldEnum = (typeof UsuarioScalarFieldEnum)[keyof typeof UsuarioScalarFieldEnum]
+
+
+export const SesionQrScalarFieldEnum = {
+  codigoHash: 'codigoHash',
+  expiraEn: 'expiraEn',
+  aprobadoPor: 'aprobadoPor',
+  consumidoEn: 'consumidoEn'
+} as const
+
+export type SesionQrScalarFieldEnum = (typeof SesionQrScalarFieldEnum)[keyof typeof SesionQrScalarFieldEnum]
 
 
 export const DireccionScalarFieldEnum = {
@@ -190,6 +201,21 @@ export const UsuarioOrderByRelevanceFieldEnum = {
 export type UsuarioOrderByRelevanceFieldEnum = (typeof UsuarioOrderByRelevanceFieldEnum)[keyof typeof UsuarioOrderByRelevanceFieldEnum]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const SesionQrOrderByRelevanceFieldEnum = {
+  codigoHash: 'codigoHash'
+} as const
+
+export type SesionQrOrderByRelevanceFieldEnum = (typeof SesionQrOrderByRelevanceFieldEnum)[keyof typeof SesionQrOrderByRelevanceFieldEnum]
+
+
 export const DireccionOrderByRelevanceFieldEnum = {
   calle: 'calle',
   ciudad: 'ciudad',
@@ -205,12 +231,4 @@ export const CompraOrderByRelevanceFieldEnum = {
 } as const
 
 export type CompraOrderByRelevanceFieldEnum = (typeof CompraOrderByRelevanceFieldEnum)[keyof typeof CompraOrderByRelevanceFieldEnum]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

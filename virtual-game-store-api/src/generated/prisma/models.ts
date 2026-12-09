@@ -11,6 +11,7 @@
 export type * from './models/Categoria.js'
 export type * from './models/Producto.js'
 export type * from './models/Usuario.js'
+export type * from './models/SesionQr.js'
 export type * from './models/Direccion.js'
 export type * from './models/Compra.js'
 export type * from './models/ProductoCarrito.js'

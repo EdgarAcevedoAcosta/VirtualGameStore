@@ -42,11 +42,15 @@ export function useSesion() {
     setErrorSesion(null);
   }
 
+  async function aprobarQr(codigo: string) {
+    await servicioSesion.aprobarSesionQr(codigo);
+  }
+
   async function salir() {
     await servicioSesion.borrarSesionGuardada();
     setUsuario(null);
     setErrorSesion(null);
   }
 
-  return { usuario, cargando, errorSesion, entrar, registrar, salir };
+  return { usuario, cargando, errorSesion, entrar, registrar, aprobarQr, salir };
 }

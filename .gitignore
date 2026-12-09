@@ -1,1 +1,10 @@
 /virtual-game-store-api
+!/virtual-game-store-api/
+/virtual-game-store-api/*
+!/virtual-game-store-api/prisma/
+!/virtual-game-store-api/prisma/migrations/
+!/virtual-game-store-api/prisma/migrations/**
+!/virtual-game-store-api/src/
+/virtual-game-store-api/src/*
+!/virtual-game-store-api/src/auth/
+!/virtual-game-store-api/src/auth/auth.service.spec.ts

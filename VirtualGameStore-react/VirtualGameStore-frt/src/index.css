@@ -501,6 +501,13 @@ a:hover {
   text-align: center;
   color: var(--apagado);
 }
+.codigo-qr {
+  display: flex;
+  justify-content: center;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  background: #fff;
+}
 .campo {
   display: block;
   margin-bottom: 1rem;

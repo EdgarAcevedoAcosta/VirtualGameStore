@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Sesion, Usuario } from "../Tipos";
 import * as servicio from "../servicios/sesion";
 
 interface ValorSesion {
   usuario: Usuario | null;
   entrar: (correo: string, password: string) => Promise<void>;
+  entrarConSesion: (sesion: Sesion) => void;
   registrar: (nombre: string, correo: string, password: string) => Promise<void>;
   salir: () => void;
 }
@@ -47,7 +48,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("sesion-terminada", terminarSesion);
   }, []);
 
-  function guardar(sesion: Sesion) {
+  const guardar = useCallback((sesion: Sesion) => {
     const segmento = sesion.token.split(".")[1];
     if (!segmento) throw new Error("El servidor devolvió una sesión no válida.");
     const payload = JSON.parse(atob(segmento.replace(/-/g, "+").replace(/_/g, "/"))) as {
@@ -57,11 +58,12 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     localStorage.setItem("token", sesion.token);
     localStorage.setItem("usuario", JSON.stringify(sesion.usuario));
     setUsuario({ ...sesion.usuario, idUsuario: payload.sub });
-  }
+  }, []);
 
   async function entrar(correo: string, password: string) {
     guardar(await servicio.iniciarSesion(correo, password));
   }
+  const entrarConSesion = useCallback((sesion: Sesion) => guardar(sesion), [guardar]);
   async function registrar(nombre: string, correo: string, password: string) {
     guardar(await servicio.registrarUsuario(nombre, correo, password));
   }
@@ -70,7 +72,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     localStorage.removeItem("usuario");
     setUsuario(null);
   }
-  return <SesionContext value={{ usuario, entrar, registrar, salir }}>{children}</SesionContext>;
+  return <SesionContext value={{ usuario, entrar, entrarConSesion, registrar, salir }}>{children}</SesionContext>;
 }
 export function useSesion() {
   const valor = useContext(SesionContext);

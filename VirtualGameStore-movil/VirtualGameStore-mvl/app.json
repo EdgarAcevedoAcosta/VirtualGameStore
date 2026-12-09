@@ -11,6 +11,13 @@
       "package": "acevedo.edgar.virtualgamestore",
       "predictiveBackGestureEnabled": false
     },
-    "plugins": []
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permite que Virtual Game Store use la cámara para escanear un inicio de sesión QR."
+        }
+      ]
+    ]
   }
 }

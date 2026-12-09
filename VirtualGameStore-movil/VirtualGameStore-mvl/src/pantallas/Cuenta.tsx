@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { Direccion, Usuario } from "../Tipos";
 import { Aviso, Boton, Campo, Cargando, colores, formatearMoneda, Tarjeta, Titulo } from "../componentes/UI";
@@ -10,7 +11,7 @@ import { traerDireccion } from "../servicios/direcciones/GETDirecciones";
 import { actualizarDireccion } from "../servicios/direcciones/PATCHDirecciones";
 import { registrarDireccion } from "../servicios/direcciones/POSTDirecciones";
 
-type VistaCuenta = "inicio" | "entrar" | "registro" | "direcciones" | "compras";
+type VistaCuenta = "inicio" | "entrar" | "registro" | "direcciones" | "compras" | "qr";
 
 export function PantallaCuenta({
   usuario,
@@ -18,6 +19,7 @@ export function PantallaCuenta({
   onEntrar,
   onRegistrar,
   onSalir,
+  onAprobarQr,
   onSesionIniciada,
 }: {
   usuario: Usuario | null;
@@ -25,12 +27,22 @@ export function PantallaCuenta({
   onEntrar: (correo: string, password: string) => Promise<void>;
   onRegistrar: (nombre: string, correo: string, password: string) => Promise<void>;
   onSalir: () => Promise<void>;
+  onAprobarQr: (codigo: string) => Promise<void>;
   onSesionIniciada: () => void;
 }) {
   const [vista, setVista] = useState<VistaCuenta>("inicio");
   const [errorSalida, setErrorSalida] = useState<string | null>(null);
+  const [qrPendiente, setQrPendiente] = useState(false);
 
   if (cargandoSesion && !usuario) return <Cargando mensaje="Recuperando tu sesión..." />;
+  if (usuario && vista === "qr") {
+    return (
+      <PantallaEscanerQr
+        onVolver={() => setVista("inicio")}
+        onAprobarQr={onAprobarQr}
+      />
+    );
+  }
   if (usuario && vista === "direcciones") {
     return <PantallaDirecciones usuario={usuario} onVolver={() => setVista("inicio")} />;
   }
@@ -42,6 +54,10 @@ export function PantallaCuenta({
       <ScrollView contentContainerStyle={estilos.contenido}>
         <Titulo titulo={`Hola, ${usuario.nombre}`} descripcion={usuario.correo} />
         {errorSalida && <Aviso mensaje={errorSalida} />}
+        <Boton
+          texto="Iniciar sesión en navegador por QR"
+          onPress={() => setVista("qr")}
+        />
         <Boton texto="Mis direcciones" onPress={() => setVista("direcciones")} secundario />
         <Boton texto="Historial de compras" onPress={() => setVista("compras")} secundario />
         <Boton
@@ -63,10 +79,17 @@ export function PantallaCuenta({
       <FormularioSesion
         modo={vista}
         onCambiarModo={() => setVista(vista === "entrar" ? "registro" : "entrar")}
-        onVolver={() => setVista("inicio")}
+        onVolver={() => {
+          setVista("inicio");
+          setQrPendiente(false);
+        }}
         onEntrar={onEntrar}
         onRegistrar={onRegistrar}
-        onSesionIniciada={onSesionIniciada}
+        onSesionIniciada={() => {
+          setVista(qrPendiente ? "qr" : "inicio");
+          setQrPendiente(false);
+          onSesionIniciada();
+        }}
       />
     );
   }
@@ -74,6 +97,10 @@ export function PantallaCuenta({
     <VistaInicial
       onEntrar={() => setVista("entrar")}
       onRegistrar={() => setVista("registro")}
+      onEscanearQr={() => {
+        setQrPendiente(true);
+        setVista("entrar");
+      }}
     />
   );
 }
@@ -81,15 +108,119 @@ export function PantallaCuenta({
 function VistaInicial({
   onEntrar,
   onRegistrar,
+  onEscanearQr,
 }: {
   onEntrar: () => void;
   onRegistrar: () => void;
+  onEscanearQr: () => void;
 }) {
   return (
     <ScrollView contentContainerStyle={estilos.contenido}>
       <Titulo titulo="Tu cuenta" descripcion="Inicia sesión para comprar y consultar tus pedidos." />
       <Boton texto="Iniciar sesión" onPress={onEntrar} />
       <Boton texto="Crear cuenta" onPress={onRegistrar} secundario />
+      <Boton
+        texto="Iniciar sesión en navegador por QR"
+        onPress={onEscanearQr}
+        secundario
+      />
+    </ScrollView>
+  );
+}
+
+function PantallaEscanerQr({
+  onVolver,
+  onAprobarQr,
+}: {
+  onVolver: () => void;
+  onAprobarQr: (codigo: string) => Promise<void>;
+}) {
+  const [permiso, pedirPermiso] = useCameraPermissions();
+  const [qrLeido, setQrLeido] = useState(false);
+  const [procesando, setProcesando] = useState(false);
+  const [confirmado, setConfirmado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const procesandoRef = useRef(false);
+
+  async function escanear(codigo: string) {
+    if (procesandoRef.current) return;
+    procesandoRef.current = true;
+    setQrLeido(true);
+    setProcesando(true);
+    setError(null);
+    try {
+      await onAprobarQr(codigo);
+      setConfirmado(true);
+    } catch (e) {
+      setError(mensajeDeError(e, "No se pudo autorizar este código QR."));
+      procesandoRef.current = false;
+    } finally {
+      setProcesando(false);
+    }
+  }
+
+  return (
+    <ScrollView contentContainerStyle={estilos.contenido}>
+      <Boton texto="← Volver a cuenta" onPress={onVolver} secundario />
+      <Titulo
+        titulo="Iniciar sesión en navegador"
+        descripcion="Escanea el código QR que aparece en la pantalla de inicio de sesión."
+      />
+      {confirmado ? (
+        <>
+          <Aviso mensaje="Listo. El navegador ya puede iniciar sesión con tu cuenta." tipo="exito" />
+          <Boton texto="Volver a cuenta" onPress={onVolver} />
+        </>
+      ) : !permiso ? (
+        <Cargando mensaje="Comprobando permiso de cámara..." />
+      ) : !permiso.granted ? (
+        <>
+          <Aviso
+            mensaje={
+              permiso.canAskAgain
+                ? "Necesitamos permiso para usar la cámara y leer el código QR."
+                : "El permiso de cámara está desactivado. Habilítalo en la configuración del teléfono."
+            }
+            tipo="info"
+          />
+          {permiso.canAskAgain && (
+            <Boton
+              texto="Permitir cámara"
+              onPress={() => {
+                void pedirPermiso().catch((e: unknown) =>
+                  setError(mensajeDeError(e, "No se pudo solicitar acceso a la cámara."))
+                );
+              }}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <View style={estilos.contenedorCamara}>
+            <CameraView
+              style={estilos.camara}
+              facing="back"
+              barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+              onBarcodeScanned={
+                qrLeido ? undefined : ({ data }) => void escanear(data)
+              }
+            />
+          </View>
+          {procesando && <Cargando mensaje="Autorizando inicio de sesión..." />}
+          {error && <Aviso mensaje={error} />}
+          {qrLeido && !procesando && (
+            <Boton
+              texto="Escanear otro código"
+              onPress={() => {
+                setError(null);
+                setQrLeido(false);
+              }}
+              secundario
+            />
+          )}
+        </>
+      )}
+      {error && !permiso?.granted && <Aviso mensaje={error} />}
     </ScrollView>
   );
 }
@@ -452,4 +583,12 @@ const estilos = StyleSheet.create({
   descripcion: { color: colores.textoSuave, fontSize: 13, marginTop: 4 },
   total: { color: colores.acento, fontSize: 15, fontWeight: "800" },
   compraCabecera: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  contenedorCamara: {
+    width: "100%",
+    height: 340,
+    overflow: "hidden",
+    borderRadius: 16,
+    backgroundColor: colores.primario,
+  },
+  camara: { flex: 1 },
 });

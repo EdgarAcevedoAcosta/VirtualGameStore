@@ -6,6 +6,7 @@ import {
   MinLength,
   IsOptional,
   IsEnum,
+  Matches,
 } from 'class-validator';
 
 export class RegistroDto {
@@ -32,6 +33,14 @@ export class LoginDto {
 
   @MinLength(1, { message: 'la contrasena es obligatoria' })
   password: string;
+}
+
+export class CodigoQrDto {
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{43}$/, {
+    message: 'el código QR no tiene un formato valido',
+  })
+  codigo: string;
 }
 
 export class UsuarioSesionDto {

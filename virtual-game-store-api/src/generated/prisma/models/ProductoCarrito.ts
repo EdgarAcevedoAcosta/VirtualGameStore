@@ -398,14 +398,6 @@ export type ProductoCarritoUncheckedUpdateManyWithoutProductoNestedInput = {
   deleteMany?: Prisma.ProductoCarritoScalarWhereInput | Prisma.ProductoCarritoScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ProductoCarritoCreateNestedManyWithoutCarritoInput = {
   create?: Prisma.XOR<Prisma.ProductoCarritoCreateWithoutCarritoInput, Prisma.ProductoCarritoUncheckedCreateWithoutCarritoInput> | Prisma.ProductoCarritoCreateWithoutCarritoInput[] | Prisma.ProductoCarritoUncheckedCreateWithoutCarritoInput[]
   connectOrCreate?: Prisma.ProductoCarritoCreateOrConnectWithoutCarritoInput | Prisma.ProductoCarritoCreateOrConnectWithoutCarritoInput[]

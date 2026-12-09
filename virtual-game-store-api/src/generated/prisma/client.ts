@@ -55,6 +55,11 @@ export type Producto = Prisma.ProductoModel
  */
 export type Usuario = Prisma.UsuarioModel
 /**
+ * Model SesionQr
+ *
+ */
+export type SesionQr = Prisma.SesionQrModel
+/**
  * Model Direccion
  * 
  */
