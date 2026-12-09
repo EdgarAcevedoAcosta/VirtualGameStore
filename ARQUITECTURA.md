@@ -275,8 +275,8 @@ sequenceDiagram
         W-->>U: Elegir entre la tienda y administrar
         U->>W: Elegir administrar
         W->>P: Abrir panel y transferir sesion por postMessage
-        P->>P: Validar origen, rol y expiracion; guardar sesion
-        P->>W: Confirmar sesion administrativa
+        P->>P: Validar origen, rol y expiracion; guardar sesion()
+        P-->>W: Confirmar sesion administrativa
     end
 ```
 
