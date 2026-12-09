@@ -74,7 +74,7 @@ src/
 public/            Recursos servidos directamente, como iconos
 ```
 
-## Diagrama
+## Diagrama Algo mas Visual
 
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/edgaracevedoacosta/virtualgamestore?utm_source=readme&utm_medium=badge)
 

@@ -109,7 +109,7 @@ export default function PaginaCarrito() {
         <p className="pagina__bajada">Revisa tus productos antes de confirmar la compra.</p>
       </section>
       {compraRegistrada !== null && (
-        <p className="aviso aviso--exito">Compra #{compraRegistrada} registrada correctamente.</p>
+        <p className="aviso aviso--exito">¡Gracias por su compra!</p>
       )}
       {errorAccion && <p className="aviso aviso--error">{errorAccion}</p>}
       {!carrito || carrito.productosCarrito.length === 0 ? (
