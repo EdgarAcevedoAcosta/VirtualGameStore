@@ -20,6 +20,6 @@ https://canva.link/fzk6ekmcbji4w3t
 #La lista de lo que quedó fuera y qué haría falta para hacerlo. Reconocer un pendiente vale más que esconderlo.
 **Hacer un Filtrado por Varias Categorías**: Al principio tenía la idea de hacerlo porque ayudaría más al cliente al filtrar productos por más de una sola categoria.
 **Que la Lista de Compras Vengan los Productos Comprados**: Esto es en el Historial de Compra que aparezca un botón de ver detalles, y que vea los productos que compro, y asi.
-**Que la pantalla de inicio de Sesión te lleve al rol correspondiente**: Me refiero a que no implemente que en la pantalla de inicio de sesión si eres admin te lleve al portal del admin.
+**Acceso desde el inicio de sesión según el rol**: El portal de clientes permite que un administrador elija entre entrar a la tienda o abrir el portal administrativo con su sesión iniciada.
 
 

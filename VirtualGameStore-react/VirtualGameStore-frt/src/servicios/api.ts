@@ -1,6 +1,7 @@
 import axios from "axios";
 
 export const URL_API = import.meta.env.VITE_URL_API ?? "http://localhost:3000";
+export const URL_ADMIN = import.meta.env.VITE_URL_ADMIN ?? "http://localhost:4200";
 export const api = axios.create({
   baseURL: URL_API,
   timeout: 5000,

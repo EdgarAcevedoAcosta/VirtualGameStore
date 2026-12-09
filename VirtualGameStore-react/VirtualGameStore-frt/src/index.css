@@ -501,6 +501,11 @@ a:hover {
   text-align: center;
   color: var(--apagado);
 }
+.opciones-admin__acciones {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1.2rem;
+}
 .campo {
   display: block;
   margin-bottom: 1rem;

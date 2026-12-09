@@ -248,6 +248,7 @@ Las relaciones estan configuradas con borrado en cascada. Las compras conservan 
 sequenceDiagram
     actor U as Usuario
     participant W as Cliente web/movil
+    participant P as Panel Angular
     participant A as POST /auth
     participant S as AuthService
     participant R as UsuarioRepository
@@ -270,9 +271,16 @@ sequenceDiagram
     S->>S: Firmar JWT con sub, correo y rol
     S-->>W: access_token, usuario y expires_in
     W->>W: Guardar sesion y agregar Bearer a futuras llamadas
+    alt Rol admin en el portal React
+        W-->>U: Elegir entre la tienda y administrar
+        U->>W: Elegir administrar
+        W->>P: Abrir panel y transferir sesion por postMessage
+        P->>P: Validar origen, rol y expiracion; guardar sesion
+        P-->>W: Confirmar sesion administrativa
+    end
 ```
 
-El JWT expira despues de una hora. El payload contiene el identificador, correo y rol del usuario. Los clientes guardan el token y los datos basicos del usuario, pero el usuario autenticado real se vuelve a reconstruir a partir de la validacion JWT en cada peticion protegida.
+El JWT expira despues de una hora. El payload contiene el identificador, correo y rol del usuario. Si el usuario inicia sesion como administrador en React, puede entrar a la tienda o abrir el panel Angular en otra pestana. La sesion se transfiere entre ambos origenes usando `postMessage` con validacion de origen; no se incluye el token en la URL. Angular valida el rol y la expiracion antes de guardar su propia sesion.
 
 ## 10. Flujo de exploracion del catalogo
 
@@ -377,12 +385,15 @@ El stock y el carrito se actualizan dentro de la transaccion. La fecha, direccio
 ```mermaid
 sequenceDiagram
     actor A as Administrador
+    participant W as Portal React
     participant P as Panel Angular
     participant G as soloAdmin
     participant API as NestJS
     participant DB as MySQL
 
-    A->>P: Abre el panel
+    A->>W: Elige administrar en el portal React
+    W->>P: Abrir panel y enviar sesion por postMessage
+    P->>P: Validar origen, JWT y rol admin
     P->>G: Verificar usuario guardado
     alt Rol distinto de admin
         G-->>P: Redirigir a login
@@ -415,7 +426,6 @@ Observados en el README de cierre del proyecto:
 
 - No existe filtrado por varias categorias en una sola operacion.
 - El historial no ofrece el detalle de productos de cada compra.
-- El login general no redirige automaticamente segun el rol; el panel administrativo mantiene su propia pantalla de login.
 
 Adicionalmente, del comportamiento de implementacion:
 

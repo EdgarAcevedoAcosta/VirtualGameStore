@@ -7,15 +7,23 @@ import { firstValueFrom } from 'rxjs';
 
 const LLAVE = 'vgs-admin.sesion';
 
+type UsuarioSesion = Pick<Usuario, 'idUsuario' | 'nombre' | 'correo' | 'rol'>;
+
 interface DatosSesion {
   token: string;
-  usuario: Usuario;
+  usuario: UsuarioSesion;
 }
 
 /** Lo que regresa POST /auth/login, dentro del sobre. */
 interface RespuestaLogin {
   access_token: string;
   usuario: Usuario;
+}
+
+interface ClaimsSesion {
+  sub?: number;
+  exp?: number;
+  rol?: string;
 }
 
 @Service()
@@ -46,6 +54,35 @@ export class Sesion {
     }
 
     const datos = { token: access_token, usuario };
+    localStorage.setItem(LLAVE, JSON.stringify(datos));
+    this.datos.set(datos);
+  }
+
+  aceptarTransferencia(token: string, usuario: UsuarioSesion): void {
+    const segmento = token.split('.')[1];
+    if (!segmento) throw new Error('La sesión recibida no es válida.');
+
+    let claims: ClaimsSesion;
+    try {
+      claims = JSON.parse(
+        atob(segmento.replace(/-/g, '+').replace(/_/g, '/')),
+      ) as ClaimsSesion;
+    } catch {
+      throw new Error('La sesión recibida no es válida.');
+    }
+
+    if (
+      usuario.rol !== 'admin' ||
+      claims.rol !== 'admin' ||
+      typeof claims.sub !== 'number' ||
+      claims.sub !== usuario.idUsuario ||
+      typeof claims.exp !== 'number' ||
+      claims.exp * 1000 <= Date.now()
+    ) {
+      throw new Error('La sesión recibida no pertenece a un administrador válido.');
+    }
+
+    const datos = { token, usuario };
     localStorage.setItem(LLAVE, JSON.stringify(datos));
     this.datos.set(datos);
   }

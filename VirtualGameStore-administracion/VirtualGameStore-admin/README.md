@@ -40,6 +40,8 @@ $ npm install
 $ npm run dev
 ```
 
+El portal de clientes usa `http://localhost:5173` de forma predeterminada. Al iniciar sesión con una cuenta administradora, puedes elegir entrar a la tienda o abrir el panel administrativo en otra pestaña. Para que la transferencia segura de sesión funcione, usa `localhost` en ambos portales (no `127.0.0.1`). Si cambias el origen del cliente, actualiza `CLIENTE_ORIGIN` en `src/app/config.ts`; si cambias el origen de Angular, configura `VITE_URL_ADMIN` en el cliente con la URL del panel.
+
 ## Para la Parte del Administrador
 
 ```bash
@@ -50,7 +52,7 @@ $ ng build
 $ ng serve
 ```
 
-Una vez que corra el Comando Entrar al Navegador y Poner `http://localhost:4200/`. La Aplicación te Mandara a la Pantalla de Inicio de Sesión donde colocaras el correo y la contraseña.
+Una vez que corra el Comando Entrar al Navegador y Poner `http://localhost:4200/`. Puedes entrar con el formulario del panel o abrirlo desde la opción de administrador del portal de clientes.
 
 ## Para la Parte Movil
 
