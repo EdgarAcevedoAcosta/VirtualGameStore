@@ -8,6 +8,7 @@ interface EstadoDireccion {
   cargando: boolean;
   error: string | null;
   cargar: (idUsuario: number) => Promise<void>;
+  quitar: (idDireccion: number) => void;
   vaciar: () => void;
 }
 export const useDirecciones = create<EstadoDireccion>()((set) => ({
@@ -24,5 +25,7 @@ export const useDirecciones = create<EstadoDireccion>()((set) => ({
       set({ cargando: false });
     }
   },
+  quitar: (idDireccion) =>
+    set((estado) => ({ lista: estado.lista.filter((direccion) => direccion.idDireccion !== idDireccion) })),
   vaciar: () => set({ lista: [], cargando: false, error: null }),
 }));

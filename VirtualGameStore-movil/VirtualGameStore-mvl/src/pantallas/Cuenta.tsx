@@ -109,12 +109,17 @@ function FormularioSesion({
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmacionPassword, setConfirmacionPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const esRegistro = modo === "registro";
 
   async function enviar() {
     setError(null);
+    if (esRegistro && password !== confirmacionPassword) {
+      setError("Las contraseñas no coinciden.");
+      return;
+    }
     setEnviando(true);
     try {
       if (esRegistro) await onRegistrar(nombre.trim(), correo.trim(), password);
@@ -157,6 +162,15 @@ function FormularioSesion({
         secureTextEntry
         autoComplete={esRegistro ? "new-password" : "current-password"}
       />
+      {esRegistro && (
+        <Campo
+          etiqueta="Confirmar contraseña"
+          value={confirmacionPassword}
+          onChangeText={setConfirmacionPassword}
+          secureTextEntry
+          autoComplete="new-password"
+        />
+      )}
       <Boton
         texto={esRegistro ? "Crear cuenta" : "Entrar"}
         onPress={() => void enviar()}
@@ -164,7 +178,8 @@ function FormularioSesion({
         disabled={
           !correo.trim() ||
           !password ||
-          (esRegistro && (!nombre.trim() || password.length < 8))
+          (esRegistro &&
+            (!nombre.trim() || password.length < 8 || !confirmacionPassword))
         }
       />
       <Boton

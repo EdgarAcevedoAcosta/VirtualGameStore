@@ -23,6 +23,7 @@ export default function PaginaCarrito() {
   const [direccionSeleccionada, setDireccionSeleccionada] = useState("");
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
   const [procesando, setProcesando] = useState(false);
+  const [actualizandoCantidad, setActualizandoCantidad] = useState(false);
   const [compraRegistrada, setCompraRegistrada] = useState<number | null>(null);
 
   useEffect(() => {
@@ -30,8 +31,9 @@ export default function PaginaCarrito() {
   }, [cargarDirecciones, idUsuario]);
 
   async function actualizarCantidad(idLinea: number, cantidad: number) {
-    if (!carrito) return;
+    if (!carrito || actualizandoCantidad) return;
     setErrorAccion(null);
+    setActualizandoCantidad(true);
     try {
       await cambiarCantidad(carrito, idLinea, cantidad);
       reintentar();
@@ -39,6 +41,8 @@ export default function PaginaCarrito() {
       setErrorAccion(
         e instanceof Error ? e.message : mensajeDeError(e, "No se pudo actualizar la cantidad.")
       );
+    } finally {
+      setActualizandoCantidad(false);
     }
   }
 
@@ -134,27 +138,50 @@ export default function PaginaCarrito() {
                     Subtotal: {moneda.format(linea.producto.precio * linea.cantidad)}
                   </span>
                 </div>
-                <div className="carrito__cantidad">
-                  <label className="campo__etiqueta" htmlFor={`cantidad-${linea.idProductoCarrito}`}>
-                    Cantidad
-                  </label>
-                  <input
-                    className="campo__control"
-                    id={`cantidad-${linea.idProductoCarrito}`}
-                    type="number"
-                    min={1}
-                    max={linea.producto.stock}
-                    value={linea.cantidad}
-                    disabled={procesando || compraRegistrada !== null}
-                    onChange={(evento) =>
-                      void actualizarCantidad(linea.idProductoCarrito, Number(evento.target.value))
+                <div
+                  className="carrito__cantidad"
+                  aria-label={`Cantidad de ${linea.producto.nombre}`}
+                >
+                  <button
+                    type="button"
+                    className="boton boton--secundario carrito__boton-cantidad"
+                    aria-label={`Reducir cantidad de ${linea.producto.nombre}`}
+                    disabled={
+                      linea.cantidad <= 1 ||
+                      procesando ||
+                      actualizandoCantidad ||
+                      compraRegistrada !== null
                     }
-                  />
+                    onClick={() =>
+                      void actualizarCantidad(linea.idProductoCarrito, linea.cantidad - 1)
+                    }
+                  >
+                    −
+                  </button>
+                  <output className="carrito__valor-cantidad" aria-live="polite">
+                    {linea.cantidad}
+                  </output>
+                  <button
+                    type="button"
+                    className="boton boton--secundario carrito__boton-cantidad"
+                    aria-label={`Aumentar cantidad de ${linea.producto.nombre}`}
+                    disabled={
+                      linea.cantidad >= linea.producto.stock ||
+                      procesando ||
+                      actualizandoCantidad ||
+                      compraRegistrada !== null
+                    }
+                    onClick={() =>
+                      void actualizarCantidad(linea.idProductoCarrito, linea.cantidad + 1)
+                    }
+                  >
+                    +
+                  </button>
                 </div>
                 <button
                   type="button"
                   className="boton boton--secundario"
-                  disabled={procesando || compraRegistrada !== null}
+                  disabled={procesando || actualizandoCantidad || compraRegistrada !== null}
                   onClick={() => void quitarProducto(linea.idProductoCarrito)}
                 >
                   Quitar

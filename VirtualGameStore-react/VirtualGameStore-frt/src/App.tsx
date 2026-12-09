@@ -5,7 +5,6 @@ import { Layout } from "./componentes/Layout";
 import { NoEncontrado } from "./componentes/NoEncontrado";
 import { RutaProtegida } from "./componentes/RutaProtegida";
 
-const PaginaCategorias = lazy(() => import("./paginas/PaginaCategoria"));
 const PaginaRegistrarDireccion = lazy(() => import("./paginas/PaginaRegistrarDireccion"));
 const PaginaDirecciones = lazy(() => import("./paginas/PaginaDireccion"));
 const PaginaProducto = lazy(() => import("./paginas/PaginaProducto"));
@@ -26,12 +25,13 @@ function App() {
           </Route>
           <Route path="entrar" element={<PaginaLogin />} />
           <Route path="registro" element={<PaginaRegistro />} />
-          <Route path="categorias" element={<PaginaCategorias />} />
-          <Route path="catalogo-categorias" element={<Navigate to="/categorias" replace />} />
+          <Route path="categorias" element={<Navigate to="/productos" replace />} />
+          <Route path="catalogo-categorias" element={<Navigate to="/productos" replace />} />
           <Route element={<RutaProtegida />}>
             <Route path="carrito" element={<PaginaCarrito />} />
             <Route path="mis-compras" element={<PaginaHistorialCompra />} />
             <Route path="mis-direcciones" element={<PaginaDirecciones />} />
+            <Route path="mis-direcciones/:id/editar" element={<PaginaRegistrarDireccion />} />
             <Route path="registrar-direccion" element={<PaginaRegistrarDireccion />} />
           </Route>
         </Route>

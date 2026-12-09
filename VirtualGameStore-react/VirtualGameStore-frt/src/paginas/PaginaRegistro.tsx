@@ -9,12 +9,17 @@ export default function PaginaRegistro() {
   const [correo, setCorreo] = useState("");
   const [nombre, setNombre] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmacionPassword, setConfirmacionPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
   async function enviarFormulario(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (password !== confirmacionPassword) {
+      setError("Las contraseñas no coinciden.");
+      return;
+    }
     setEnviando(true);
     try {
       await registrar(nombre, correo, password);
@@ -59,6 +64,17 @@ export default function PaginaRegistro() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           minLength={8}
+          autoComplete="new-password"
+          required
+        />
+      </label>
+      <label className="campo">
+        <span className="campo__etiqueta">Confirmar contraseña</span>
+        <input
+          className="campo__control"
+          type="password"
+          value={confirmacionPassword}
+          onChange={(e) => setConfirmacionPassword(e.target.value)}
           autoComplete="new-password"
           required
         />

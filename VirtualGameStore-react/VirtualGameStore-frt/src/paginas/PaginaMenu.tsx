@@ -39,10 +39,7 @@ export default function PaginaMenu() {
 
   return (
     <>
-      <section className="pagina__encabezado">
-        <h1>Videojuegos</h1>
-        <p className="pagina__bajada">Encuentra tu próximo juego favorito.</p>
-      </section>
+      <h1 className="visualmente-oculto">Catálogo de videojuegos</h1>
       <div className="catalogo__filtros">
         <label className="campo catalogo__busqueda">
           <span className="campo__etiqueta">Buscar por nombre</span>
