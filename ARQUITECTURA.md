@@ -65,7 +65,7 @@ Las rutas principales son:
 - `/carrito`
 - `/mis-direcciones`
 - `/registrar-direccion`
-- `/mis-direcciones/:id/editar`
+- `/mis-direcciones/:id`
 - `/mis-compras`
 
 ## 4. Arquitectura del panel Angular
