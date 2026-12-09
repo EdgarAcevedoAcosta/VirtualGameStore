@@ -6,7 +6,65 @@ Parte 2 del video
 
 https://youtu.be/m8Ur-Dcy_oE
 
-## Cuentas de prueba
+# Requisitos previos para la instalación.
+
+- **Node.js 22 LTS** o una Versión Compatible con Angular 22.
+- **npm 11**: el Proyecto Declara `npm@11.4.2` como Administrador de Paquetes.
+- **Angular CLI 22.3.0**: Puede Instalarse Globalmente o utilizarse Mediante las Dependencias Locales del Proyecto.
+- **API de VirtualGameStore ejecutándose** En `http://localhost:3000`.
+- **Base de datos configurada** Para que la API Pueda Registrar y Consultar Usuarios, Productos, Categorías, Direcciones y Compras.
+- **Navegador web moderno**: Chrome, Edge, Firefox o Cualquier Navegador Compatible.
+
+# Pasos para Configurar el Entorno de Desarrollo
+
+## Para la Parte de la Api
+
+```bash
+$ npm install
+
+# development
+$ npm run start
+
+# watch mode
+$ npm run start:dev
+
+# production mode
+$ npm run start:prod
+```
+
+## Para la Parte del Cliente (frt)
+
+```bash
+$ npm install
+
+$ npm run dev
+```
+
+## Para la Parte del Administrador
+
+```bash
+$ npm install
+
+$ ng build
+
+$ ng serve
+```
+
+Una vez que corra el Comando Entrar al Navegador y Poner `http://localhost:4200/`. La Aplicación te Mandara a la Pantalla de Inicio de Sesión donde colocaras el correo y la contraseña.
+
+## Para la Parte Movil
+
+```bash
+$ npm install
+
+$ npm run start
+```
+
+La aplicación usa `http://localhost:3000` como API de forma predeterminada. Para usar otra URL, define `VITE_URL_API` en un archivo `.env`.
+
+El API NestJS correspondiente está en `../../virtual-game-store-api`. Configura allí sus variables de entorno y base de datos antes de iniciarlo con `npm run start:dev`.
+
+# Cuentas de prueba
 
 El admin usa la contraseña **`admin123`**.
 
@@ -15,6 +73,49 @@ El admin usa la contraseña **`admin123`**.
 | `juan@gmail.com`      | cliente | juan123    |
 | `admin@gamestore.com` | admin   | admin123   |
 | `maria@gmail.com`     | cliente | maria123   |
+
+# Tecnologías utilizadas
+
+- **Angular 22**: Framework Principal para Construir la Interfaz de Administración.
+- **TypeScript**: Lenguaje Utilizado para Desarrollar los Componentes y Servicios.
+- **Angular Router**: Navegación Entre el Panel de Administración y sus Formularios.
+- **Angular Forms**: Manejo de Formularios Reactivos y Recopilación de Datos.
+- **RxJS**: Manejo de Operaciones Asíncronas y Respuestas HTTP.
+- **HTML y CSS**: Estructura y Estilos de las Páginas y Componentes.
+- **Angular CLI**: Generación, Ejecución, Compilación y Pruebas del Proyecto.
+- **Vitest**: Ejecución de las Pruebas Unitarias Configuradas con Angular.
+- **npm**: Administración de Dependencias y Scripts del Proyecto.
+- **HTTP REST**: Comunicación con la API de VirtualGameStore.
+
+# Estructura general del proyecto
+
+```text
+VirtualGameStore-admin/
+├── public/
+│   └── img/                  # Imágenes públicas utilizadas por la interfaz
+├── src/
+│   ├── app/
+│   │   ├── componentes/      # Tarjetas y filtros reutilizables
+│   │   ├── paginas/          # Páginas de inicio de sesión, panel y CRUD
+│   │   ├── modelos/          # Tipos de categorías, compras, direcciones, productos y usuarios
+│   │   ├── servicios/        # Catálogos, clientes HTTP y manejo de errores
+│   │   ├── sesion/           # Sesión, autenticación e interceptores
+│   │   ├── app.config.ts     # Configuración principal de Angular
+│   │   ├── app.routes.ts     # Definición de rutas protegidas
+│   │   └── app.ts            # Componente raíz de la aplicación
+│   ├── index.html            # Documento HTML principal
+│   ├── main.ts               # Punto de entrada de Angular
+│   └── styles.css            # Estilos globales
+├── Evidecia/                 # Evidencias e imágenes de funcionamiento
+├── storyboard/               # Storyboard del proyecto
+├── angular.json              # Configuración del proyecto Angular
+├── package.json              # Dependencias y scripts de npm
+└── README.md                 # Documentación del proyecto
+```
+
+# Diagrama Algo mas Visual
+
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/edgaracevedoacosta/virtualgamestore?utm_source=readme&utm_medium=badge)
 
 ## Que hace cada Rol
 
@@ -37,52 +138,52 @@ El admin usa la contraseña **`admin123`**.
 
 # Productos
 
-| Caso de Uso | Pantalla que lo Resuelve |
-| ----------------------------- | ------------------------------------------------------------- |
+| Caso de Uso                 | Pantalla que lo Resuelve                                                    |
+| --------------------------- | --------------------------------------------------------------------------- |
 | Ver el Listado de Productos | `/productos` Aqui esta la Lista de Productos hecha con Targetas de Producto |
-| Crear Producto | Formulario de Producto |
-| Editar Producto | Formulario de Producto |
-| Eliminar Produto | No Tiene Pantalla si no que es un Aviso de Confirmación |
-| Filtrar por Categoria | Esta como Componente llamdado FiltroCategorias |
-| Filtrar por nombre | Es un input text Arriba del Filtro |
+| Crear Producto              | Formulario de Producto                                                      |
+| Editar Producto             | Formulario de Producto                                                      |
+| Eliminar Produto            | No Tiene Pantalla si no que es un Aviso de Confirmación                     |
+| Filtrar por Categoria       | Esta como Componente llamdado FiltroCategorias                              |
+| Filtrar por nombre          | Es un input text Arriba del Filtro                                          |
 
 # Categorias
 
-| Caso de Uso | Pantalla que lo Resuelve |
-| ----------------------------- | ------------------------------------------------------------- |
+| Caso de Uso                  | Pantalla que lo Resuelve                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------ |
 | Ver el Listado de Categorias | `/categorias` Aqui esta la Lista de Categorías hecha con Targetas de Categoria |
-| Crear Categoría | Formulario de Categoría |
-| Editar Categoría | Formulario de Categoría |
-| Eliminar Categorias | No Tiene Pantalla si no que es un Aviso de Confirmación |
-| Filtrar por nombre | Es un input text Arriba del Filtro |
+| Crear Categoría              | Formulario de Categoría                                                        |
+| Editar Categoría             | Formulario de Categoría                                                        |
+| Eliminar Categorias          | No Tiene Pantalla si no que es un Aviso de Confirmación                        |
+| Filtrar por nombre           | Es un input text Arriba del Filtro                                             |
 
 # Usuarios
 
-| Caso de Uso | Pantalla que lo Resuelve |
-| ----------------------------- | ------------------------------------------------------------- |
+| Caso de Uso                | Pantalla que lo Resuelve                                                 |
+| -------------------------- | ------------------------------------------------------------------------ |
 | Ver el Listado de Usuarios | `/usuarios` Aqui esta la Lista de Usuarios hecha con Targetas de Usuario |
-| Crear Usuarios | Formulario de Usuario |
-| Editar Usuarios | Formulario de Usuario |
-| Eliminar Usuario | No Tiene Pantalla si no que es un Aviso de Confirmación |
-| Filtrar por nombre | Es un input text Arriba del Filtro |
+| Crear Usuarios             | Formulario de Usuario                                                    |
+| Editar Usuarios            | Formulario de Usuario                                                    |
+| Eliminar Usuario           | No Tiene Pantalla si no que es un Aviso de Confirmación                  |
+| Filtrar por nombre         | Es un input text Arriba del Filtro                                       |
 
 # Direcciones
 
-| Caso de Uso | Pantalla que lo Resuelve |
-| ----------------------------- | ------------------------------------------------------------- |
+| Caso de Uso                   | Pantalla que lo Resuelve                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------- |
 | Ver el Listado de Direcciones | `/direcciones` Aqui esta la Lista de Direcciones hecha con Targetas de Dirección |
-| Crear Dirección | Formulario de Dirección |
-| Editar Dirección | Formulario de Dirección |
-| Eliminar Dirección | No Tiene Pantalla si no que es un Aviso de Confirmación |
+| Crear Dirección               | Formulario de Dirección                                                          |
+| Editar Dirección              | Formulario de Dirección                                                          |
+| Eliminar Dirección            | No Tiene Pantalla si no que es un Aviso de Confirmación                          |
 
 # Compras
 
-| Caso de Uso | Pantalla que lo Resuelve |
-| ----------------------------- | ------------------------------------------------------------- |
+| Caso de Uso               | Pantalla que lo Resuelve                                              |
+| ------------------------- | --------------------------------------------------------------------- |
 | Ver el Listado de Compras | `/compras` Aqui esta la Lista de Compras hecha con Targetas de Compra |
-| Crear Compra | Formulario de Compra |
-| Editar Compra | Formulario de Compra |
-| Eliminar Compra | No Tiene Pantalla si no que es un Aviso de Confirmación |
+| Crear Compra              | Formulario de Compra                                                  |
+| Editar Compra             | Formulario de Compra                                                  |
+| Eliminar Compra           | No Tiene Pantalla si no que es un Aviso de Confirmación               |
 
 ## Tipo de Pantalla
 
@@ -152,44 +253,6 @@ El admin usa la contraseña **`admin123`**.
 | Editar          | Edita el Elemento que Quieras Modificar                              |
 | icono de basura | Borra el Elemento que Quieras Borrar con una pregunta para confirmar |
 | Cerrar Sesión   | Cierra la Sesión del Administrador Loggeado                          |
-
-# VirtualGameStoreAdmin
-
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
-
-## Como Iniciar La Pagina de Administrador
-
-En la Terminal Poner el Comando
-
-```bash
-ng serve
-```
-
-Una vez que corra el Comando Entrar al Navegador y Poner `http://localhost:4200/`. La Aplicación te Mandara a la Pantalla de Inicio de Sesión donde colocaras el correo y la contraseña.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
 ## Running unit tests
 
