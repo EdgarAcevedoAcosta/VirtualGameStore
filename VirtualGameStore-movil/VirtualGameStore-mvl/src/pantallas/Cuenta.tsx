@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import type { Usuario } from "../Tipos";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import type { Direccion, Usuario } from "../Tipos";
 import { Aviso, Boton, Campo, Cargando, colores, formatearMoneda, Tarjeta, Titulo } from "../componentes/UI";
 import { useCompras } from "../hooks/useCompras";
 import { useDirecciones } from "../hooks/useDirecciones";
 import { mensajeDeError } from "../servicios/api";
+import { eliminarDireccion } from "../servicios/direcciones/DELETEDirecciones";
+import { traerDireccion } from "../servicios/direcciones/GETDirecciones";
+import { actualizarDireccion } from "../servicios/direcciones/PATCHDirecciones";
 import { registrarDireccion } from "../servicios/direcciones/POSTDirecciones";
 
 type VistaCuenta = "inicio" | "entrar" | "registro" | "direcciones" | "compras";
@@ -201,35 +204,107 @@ function PantallaDirecciones({
 }) {
   const { direcciones, cargando, error, reintentar } = useDirecciones(usuario.idUsuario);
   const [agregando, setAgregando] = useState(false);
+  const [direccionEditando, setDireccionEditando] = useState<Direccion | null>(null);
   const [calle, setCalle] = useState("");
   const [ciudad, setCiudad] = useState("");
   const [pais, setPais] = useState("");
   const [codigoPostal, setCodigoPostal] = useState("");
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [cargandoEdicion, setCargandoEdicion] = useState(false);
+  const [eliminando, setEliminando] = useState<number | null>(null);
 
   async function guardarDireccion() {
     setErrorAccion(null);
     setGuardando(true);
     try {
-      await registrarDireccion(
-        calle.trim(),
-        ciudad.trim(),
-        codigoPostal.trim(),
-        pais.trim(),
-        usuario.idUsuario
-      );
-      setCalle("");
-      setCiudad("");
-      setPais("");
-      setCodigoPostal("");
-      setAgregando(false);
+      if (direccionEditando) {
+        await actualizarDireccion(direccionEditando.idDireccion, {
+          calle: calle.trim(),
+          ciudad: ciudad.trim(),
+          codigoPostal: codigoPostal.trim(),
+          pais: pais.trim(),
+          idUsuario: usuario.idUsuario,
+        });
+      } else {
+        await registrarDireccion(
+          calle.trim(),
+          ciudad.trim(),
+          codigoPostal.trim(),
+          pais.trim(),
+          usuario.idUsuario
+        );
+      }
+      cancelarEdicion();
       reintentar();
     } catch (e) {
-      setErrorAccion(mensajeDeError(e, "No se pudo registrar la dirección."));
+      setErrorAccion(
+        mensajeDeError(
+          e,
+          direccionEditando ? "No se pudo actualizar la dirección." : "No se pudo registrar la dirección."
+        )
+      );
     } finally {
       setGuardando(false);
     }
+  }
+
+  function cancelarEdicion() {
+    setAgregando(false);
+    setDireccionEditando(null);
+    setCalle("");
+    setCiudad("");
+    setPais("");
+    setCodigoPostal("");
+  }
+
+  async function editarDireccion(idDireccion: number) {
+    setErrorAccion(null);
+    setCargandoEdicion(true);
+    try {
+      const direccion = await traerDireccion(idDireccion);
+      if (direccion.idUsuario !== usuario.idUsuario) {
+        throw new Error("No se encontró la dirección solicitada.");
+      }
+      setDireccionEditando(direccion);
+      setCalle(direccion.calle);
+      setCiudad(direccion.ciudad);
+      setPais(direccion.pais);
+      setCodigoPostal(direccion.codigoPostal);
+      setAgregando(false);
+    } catch (e) {
+      setErrorAccion(mensajeDeError(e, "No se pudo cargar la dirección."));
+    } finally {
+      setCargandoEdicion(false);
+    }
+  }
+
+  function confirmarEliminacion(idDireccion: number) {
+    Alert.alert(
+      "Eliminar dirección",
+      "¿Deseas eliminar esta dirección? Esta acción no se puede deshacer.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: () => {
+            setErrorAccion(null);
+            setEliminando(idDireccion);
+            void eliminarDireccion(idDireccion)
+              .then((eliminada) => {
+                if (!eliminada) throw new Error("La API no confirmó la eliminación de la dirección.");
+                if (direccionEditando?.idDireccion === idDireccion) cancelarEdicion();
+                reintentar();
+              })
+              .catch((e: unknown) =>
+                setErrorAccion(mensajeDeError(e, "No se pudo eliminar la dirección."))
+              )
+              .finally(() => setEliminando(null));
+          },
+        },
+      ]
+    );
   }
 
   return (
@@ -238,6 +313,7 @@ function PantallaDirecciones({
       <Titulo titulo="Mis direcciones" descripcion="Direcciones guardadas para tus entregas." />
       {error && <Aviso mensaje={error} />}
       {errorAccion && <Aviso mensaje={errorAccion} />}
+      {cargandoEdicion && <Cargando mensaje="Cargando dirección..." />}
       {cargando ? (
         <Cargando />
       ) : (
@@ -248,11 +324,28 @@ function PantallaDirecciones({
             <View style={estilos.lista}>
               {direcciones.map((direccion) => (
                 <Tarjeta key={direccion.idDireccion}>
-                  <View style={estilos.cuerpoTarjeta}>
+                  <View style={estilos.cuerpoDireccion}>
                     <Text style={estilos.nombre}>{direccion.calle}</Text>
                     <Text style={estilos.descripcion}>
                       {direccion.ciudad}, {direccion.pais} · CP {direccion.codigoPostal}
                     </Text>
+                    <View style={estilos.accionesDireccion}>
+                      <Boton
+                        texto="Editar"
+                        onPress={() => void editarDireccion(direccion.idDireccion)}
+                        secundario
+                        disabled={cargandoEdicion || guardando || eliminando !== null}
+                        style={estilos.botonAccionDireccion}
+                      />
+                      <Boton
+                        texto="Eliminar"
+                        onPress={() => confirmarEliminacion(direccion.idDireccion)}
+                        secundario
+                        disabled={cargandoEdicion || guardando || eliminando !== null}
+                        cargando={eliminando === direccion.idDireccion}
+                        style={estilos.botonAccionDireccion}
+                      />
+                    </View>
                   </View>
                 </Tarjeta>
               ))}
@@ -261,8 +354,9 @@ function PantallaDirecciones({
           {error && <Boton texto="Reintentar" onPress={reintentar} secundario />}
         </>
       )}
-      {agregando ? (
+      {agregando || direccionEditando ? (
         <>
+          <Titulo titulo={direccionEditando ? "Editar dirección" : "Agregar dirección"} />
           <Campo etiqueta="Calle y número" value={calle} onChangeText={setCalle} maxLength={120} />
           <Campo etiqueta="Ciudad" value={ciudad} onChangeText={setCiudad} maxLength={120} />
           <Campo etiqueta="País" value={pais} onChangeText={setPais} maxLength={120} />
@@ -274,15 +368,29 @@ function PantallaDirecciones({
             keyboardType="number-pad"
           />
           <Boton
-            texto="Guardar dirección"
+            texto={direccionEditando ? "Guardar cambios" : "Guardar dirección"}
             onPress={() => void guardarDireccion()}
             cargando={guardando}
-            disabled={!calle.trim() || !ciudad.trim() || !pais.trim() || !codigoPostal.trim()}
+            disabled={
+              !calle.trim() ||
+              !ciudad.trim() ||
+              !pais.trim() ||
+              !codigoPostal.trim() ||
+              cargandoEdicion ||
+              eliminando !== null
+            }
           />
-          <Boton texto="Cancelar" onPress={() => setAgregando(false)} secundario disabled={guardando} />
+          <Boton texto="Cancelar" onPress={cancelarEdicion} secundario disabled={guardando} />
         </>
       ) : (
-        <Boton texto="Agregar dirección" onPress={() => setAgregando(true)} />
+        <Boton
+          texto="Agregar dirección"
+          onPress={() => {
+            setErrorAccion(null);
+            setAgregando(true);
+          }}
+          disabled={cargandoEdicion || guardando || eliminando !== null}
+        />
       )}
     </ScrollView>
   );
@@ -337,6 +445,9 @@ const estilos = StyleSheet.create({
   contenido: { padding: 16, paddingBottom: 28, gap: 14 },
   lista: { gap: 10 },
   cuerpoTarjeta: { padding: 12 },
+  cuerpoDireccion: { padding: 12, gap: 8 },
+  accionesDireccion: { flexDirection: "row", gap: 8, marginTop: 4 },
+  botonAccionDireccion: { flex: 1 },
   nombre: { color: colores.texto, fontSize: 15, fontWeight: "700" },
   descripcion: { color: colores.textoSuave, fontSize: 13, marginTop: 4 },
   total: { color: colores.acento, fontSize: 15, fontWeight: "800" },

@@ -97,6 +97,7 @@ function CarritoAutenticado({ usuario }: { usuario: Usuario }) {
         idCarrito: carrito.idCarrito,
       });
       setCompraId(compra.idCompra);
+      Alert.alert("Gracias por tu compra", `Compra #${compra.idCompra} registrada correctamente.`);
       reintentar();
     } catch (e) {
       setErrorAccion(mensajeDeError(e, "No se pudo completar la compra."));
@@ -124,7 +125,7 @@ function CarritoAutenticado({ usuario }: { usuario: Usuario }) {
         descripcion="Revisa tus productos antes de confirmar la compra."
       />
       {compraId !== null && (
-        <Aviso mensaje={`Compra #${compraId} registrada correctamente.`} tipo="exito" />
+        <Aviso mensaje={`¡Gracias por tu compra! Compra #${compraId} registrada correctamente.`} tipo="exito" />
       )}
       {errorAccion && <Aviso mensaje={errorAccion} />}
       {!carrito || carrito.productosCarrito.length === 0 ? (

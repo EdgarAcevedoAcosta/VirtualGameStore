@@ -9,7 +9,7 @@ import { PantallaProducto } from "./src/pantallas/Producto";
 import { Aviso, colores } from "./src/componentes/UI";
 import { useSesion } from "./src/hooks/useSesion";
 
-type Pantalla = "tienda" | "categorias" | "carrito" | "cuenta" | "producto";
+type Pantalla = "tienda" | "carrito" | "cuenta" | "producto";
 
 function App() {
   const [pantalla, setPantalla] = useState<Pantalla>("tienda");
@@ -47,15 +47,6 @@ function App() {
               onLimpiarCategoria={() => setCategoriaId(null)}
             />
           )}
-          {pantalla === "categorias" && (
-            <PantallaInicio
-              soloCategorias
-              onSeleccionarCategoria={(id) => {
-                setCategoriaId(id);
-                setPantalla("tienda");
-              }}
-            />
-          )}
           {pantalla === "producto" && productoId !== null && (
             <PantallaProducto
               id={productoId}
@@ -83,7 +74,6 @@ function App() {
           <View style={estilos.navegacion}>
             {([
               ["tienda", "Tienda"],
-              ["categorias", "Categorías"],
               ["carrito", "Carrito"],
               ["cuenta", usuario?.nombre ?? "Cuenta"],
             ] as const).map(([destino, titulo]) => (
