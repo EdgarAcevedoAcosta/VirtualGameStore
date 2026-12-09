@@ -2,9 +2,9 @@
 
 Frontend de la tienda de videojuegos, construido con React, TypeScript y Vite.
 
-## Pasos para Configurar el Entorno de Desarrollo
+# Pasos para Configurar el Entorno de Desarrollo
 
-# Para la Parte de la Api
+## Para la Parte de la Api
 
 ```bash
 $ npm install
@@ -19,12 +19,28 @@ $ npm run start:dev
 $ npm run start:prod
 ```
 
-# Para la Parte del Cliente (frt)
+## Para la Parte del Cliente (frt)
 
 ```bash
 $ npm install
 
 $ npm run dev
+```
+
+## Para la Parte del Administrador
+
+```bash
+$ npm install
+
+$ ng serve
+```
+
+## Para la Parte Movil
+
+```bash
+$ npm install
+
+$ npm run start
 ```
 
 La aplicación usa `http://localhost:3000` como API de forma predeterminada. Para usar otra URL, define `VITE_URL_API` en un archivo `.env`.
@@ -57,6 +73,10 @@ src/
 
 public/            Recursos servidos directamente, como iconos
 ```
+
+## Diagrama
+
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/edgaracevedoacosta/virtualgamestore?utm_source=readme&utm_medium=badge)
 
 ## Funcionalidades
 
